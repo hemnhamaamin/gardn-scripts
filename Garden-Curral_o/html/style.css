@@ -1,0 +1,174 @@
+/* Garden Curral · mesmo visual do Garden-UI (grafite, branco-osso, Oswald + Inter). Tudo pequeno, no canto direito. */
+@font-face { font-family: 'Oswald'; src: url('fonts/oswald.woff') format('woff'); font-weight: 200 700; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter.woff') format('woff'); font-weight: 100 900; }
+:root { --panel: rgba(27, 28, 30, .94); --tile: #2a2c30; --tile2: #33363b; --line: rgba(255, 255, 255, .08); --soft: #c9cdd2; --muted: #8d9299; --accent: #2bb5d8; --ink: #1b1c1f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(11px, 1.28vh, 18px); }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+body { font-family: 'Inter', sans-serif; color: #ffffff; user-select: none; }
+[hidden] { display: none !important; }
+b { font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+kbd, .k { display: inline-grid; place-items: center; min-width: 2.3rem; height: 2.3rem; padding: 0 .5rem; border-radius: .55rem; background: var(--tile2); color: var(--soft);
+  font: 700 1rem 'Oswald'; box-shadow: 0 .18rem 0 #121314; transition: transform .08s, background .12s, color .12s; }
+.k.on { background: var(--accent); color: var(--ink); box-shadow: 0 .18rem 0 #999da5; transform: translateY(-2px); }
+.k.ok { background: transparent; color: var(--muted); box-shadow: none; text-decoration: line-through; }
+.k.bad { background: #ffffff; color: #b3261e; }
+
+/* posição: lado direito, um pouco abaixo do meio (longe da HUD e do minimapa) */
+.mg, .bar, .hcard { position: fixed; right: 2rem; top: 54vh; width: 19rem; background: var(--panel); border-radius: 1rem; padding: .9rem 1rem;
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 2, .45); border-left: 3px solid var(--accent); animation: in .3s cubic-bezier(.23,1,.32,1); }
+@keyframes in { from { opacity: 0; transform: translateX(1.2rem); } }
+header { display: flex; flex-direction: column; gap: .15rem; }
+.row, footer { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+header b, .row b { font-size: 1rem; }
+header span, .row span, footer span { font-size: .72rem; color: var(--muted); }
+.play { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 4.2rem; margin: .7rem 0; }
+.track { height: .32rem; background: var(--tile); border-radius: 99px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 99px; }
+footer { margin-top: .5rem; }
+.bar .track { margin-top: .6rem; }
+
+/* ordenha: duas tetas / milking: two teats */
+.teats { display: flex; gap: 1.2rem; }
+.teat { width: 3.2rem; height: 4.2rem; border-radius: 1.6rem 1.6rem 1.2rem 1.2rem; background: var(--tile2); display: grid; place-items: end center; padding-bottom: .45rem;
+  font: 700 .9rem 'Oswald'; color: var(--muted); transition: background .1s, transform .1s; }
+.teat.on { background: var(--accent); color: var(--ink); transform: scale(1.06); }
+.teat.miss { background: #ffffff; color: #b3261e; }
+.drops { display: flex; flex-direction: column; justify-content: flex-end; width: .5rem; height: 4.2rem; background: var(--tile); border-radius: 99px; overflow: hidden; }
+.drops i { display: block; width: 100%; background: var(--accent); transition: height .2s; }
+
+/* ovos: medidor de força / eggs: grip meter */
+.grip { position: relative; width: 100%; height: 1.3rem; background: var(--tile); border-radius: 99px; overflow: hidden; }
+.grip .z { position: absolute; top: 0; bottom: 0; background: rgba(43, 181, 216, .22); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.grip .f { position: absolute; left: 0; top: 0; bottom: 0; background: var(--soft); width: 0; }
+.eggs { display: flex; gap: .45rem; margin-top: .55rem; justify-content: center; }
+.egg { width: 1.3rem; height: 1.65rem; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--tile2); }
+.egg.ok { background: #f3eadb; } .egg.bad { background: transparent; border: 2px dashed var(--muted); }
+.eggwrap { width: 100%; }
+
+/* cartão / card */
+.hcard .stat { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; margin-top: .6rem; font-size: .82rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.hcard .stat span:nth-child(even) { color: #ffffff; font-weight: 600; text-align: right; }
+.hcard p { margin-top: .6rem; font-size: .76rem; color: var(--muted); line-height: 1.4; }
+.hcard .track { margin-top: .5rem; }
+
+/* ---------------------------------------------------------------- painel central (mesmo padrão das telas Garden) */
+.adm { --line: rgba(255, 255, 255, .05); --line2: rgba(255, 255, 255, .12); --panel: rgba(27, 28, 30, .96); --accent2: #ffffff; --err: #ff5a6a; }
+.adm svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.adm button, .adm input, .adm select { font: inherit; color: inherit; } .adm button { background: none; border: 0; cursor: pointer; }
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 78rem; max-width: 96vw; height: 86vh; display: flex; flex-direction: column; gap: .8rem;
+  padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.5rem; border: 1px solid var(--line2); box-shadow: 0 1.6rem 3.6rem rgba(0, 0, 2, .55);
+  background-color: var(--panel); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 1.8rem 1.8rem; animation: pin .4s cubic-bezier(.23,1,.32,1); }
+@keyframes pin { from { opacity: 0; transform: translate(-50%, -47%); } }
+.adm .head { display: flex; align-items: center; gap: .7rem; flex-direction: row; }
+.adm .glogo { width: 2.8rem; height: 2.8rem; border-radius: .9rem; background: transparent url('img/garden-g.webp') center / 100% no-repeat; flex: none; filter: drop-shadow(0 0 1px rgba(0, 0, 2, .85)) drop-shadow(0 .15rem .35rem rgba(0, 0, 2, .45)); }
+.adm .sticker { width: 2.4rem; height: 2.4rem; border-radius: .8rem; display: grid; place-items: center; background: var(--accent); transform: rotate(10deg); box-shadow: 0 .5rem 1.2rem rgba(255, 255, 255, .12); flex: none; margin-left: -.2rem; color: #1b1c1f; }
+.adm .sticker svg { width: 60%; height: 60%; stroke: #1b1c1f; stroke-width: 2.2; }
+.adm .tt { min-width: 0; } .adm .tt h1 { font-family: 'Oswald', sans-serif; font-size: 1.95rem; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.adm .tt p { font-size: .74rem; color: var(--muted); margin-top: .2rem; }
+.adm .grow { flex: 1; min-width: 0; }
+.adm .hb { height: 2.2rem; min-width: 2.2rem; padding: 0 .65rem; border-radius: .7rem; display: inline-grid; place-items: center; background: var(--tile2); color: var(--soft); font-family: 'Oswald', sans-serif; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; }
+.adm .hb:hover, .adm .hb.on { background: #ffffff; color: var(--ink); }
+.adm .tabs { display: flex; gap: .3rem; flex-wrap: wrap; }
+.adm .tab { display: inline-flex; align-items: center; gap: .4rem; height: 2.3rem; padding: 0 .85rem; border-radius: .75rem; background: var(--tile); border: 1px solid var(--line2);
+  font-family: 'Oswald', sans-serif; font-size: .86rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); }
+.adm .tab:hover { border-color: var(--accent); } .adm .tab.on { background: #ffffff; color: var(--ink); border-color: #ffffff; }
+.adm .tab .n { min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 99px; background: var(--tile2); color: var(--soft); font: 800 .64rem 'Inter'; display: inline-grid; place-items: center; }
+.adm .tab.on .n { background: var(--accent); color: #1b1c1f; }
+.abody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .8rem; padding-right: .25rem; }
+.adm h3 { font-family: 'Oswald', sans-serif; font-size: .9rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); display: flex; align-items: center; gap: .5rem; }
+.adm h3::after { content: ''; flex: 1; height: 1px; background: var(--line2); }
+.adm .card { padding: .85rem .95rem; border-radius: 1rem; background: rgba(20, 21, 23, .6); border: 1px solid var(--line2); display: flex; flex-direction: column; gap: .6rem; }
+.adm .card .ct { font-family: 'Oswald', sans-serif; font-size: 1.15rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.adm .card .ct small { font: 500 .7rem 'Inter'; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.adm label.f { display: flex; flex-direction: column; gap: .3rem; font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 0; }
+.adm .inp { height: 2.35rem; padding: 0 .75rem; border-radius: .7rem; background: var(--ink); border: 1px solid var(--line2); outline: none; font-size: .84rem; width: 100%; font-weight: 500; color: #ffffff; }
+.adm .inp:focus { border-color: var(--accent); } .adm select.inp option { background: #2a2c30; }
+.adm .row { display: flex; align-items: flex-end; gap: .55rem; flex-wrap: wrap; }
+.adm .row > label.f { flex: 1; min-width: 9rem; }
+.adm .btn { height: 2.5rem; padding: 0 1.05rem; border-radius: .8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; font-family: 'Oswald', sans-serif; font-size: .96rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em; background: #ffffff; color: var(--ink); transition: transform .15s, background .15s; white-space: nowrap; }
+.adm .btn:hover { transform: translateY(-2px); }
+.adm .btn.cy { background: var(--accent); color: #1b1c1f; } .adm .btn.gh { background: var(--tile2); color: var(--soft); } .adm .btn.gh:hover { background: #ffffff; color: var(--ink); }
+.adm .btn.red { background: var(--tile2); color: var(--soft); } .adm .btn.red:hover, .adm .btn.red.armed { background: #ffffff; color: #b3261e; }
+.adm .btn.sm { height: 2rem; padding: 0 .7rem; font-size: .8rem; border-radius: .6rem; }
+.adm .btn:disabled { opacity: .45; transform: none; cursor: not-allowed; }
+.adm .chips, .adm .tags, .adm .acts { display: flex; gap: .3rem; flex-wrap: wrap; }
+.adm .chip { display: inline-flex; align-items: center; gap: .35rem; height: 1.9rem; padding: 0 .75rem; border-radius: 99px; background: var(--tile2); font-size: .74rem; color: var(--soft); white-space: nowrap; }
+.adm .chip b { color: #ffffff; font-family: 'Oswald'; letter-spacing: .06em; }
+.adm .tag { display: inline-flex; align-items: center; height: 1.4rem; padding: 0 .5rem; border-radius: .4rem; background: var(--tile2); font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+.adm .tag.on { background: #ffffff; color: var(--ink); } .adm .tag.off { background: rgba(255, 255, 255, .04); color: var(--muted); border: 1px dashed var(--line2); }
+.adm .pens { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: .7rem; }
+.adm .list { display: flex; flex-direction: column; gap: .4rem; }
+.adm .li { display: flex; align-items: center; gap: .7rem; padding: .55rem .65rem; border-radius: .9rem; background: var(--tile); border: 1px solid var(--line2); }
+.adm .li .ico { width: 2.3rem; height: 2.3rem; border-radius: .7rem; display: grid; place-items: center; background: var(--tile2); color: var(--accent2); flex: none; font: 700 .72rem 'Oswald'; }
+.adm .li .nm { flex: 1; min-width: 0; } .adm .li .nm b { display: block; font-size: .86rem; } .adm .li .nm small { display: block; font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+.adm .li .acts { align-items: center; } .adm .li select.inp { width: 9rem; height: 2rem; }
+.adm .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: .45rem .8rem; }
+.adm .rule { display: grid; grid-template-columns: 1fr 7.5rem auto; gap: .55rem; align-items: center; padding: .5rem .65rem; border-radius: .9rem; background: var(--tile); border: 1px solid var(--line2); font-size: .82rem; color: var(--soft); }
+.adm .rule.chg { border-color: var(--accent); }
+.adm .check { display: flex; align-items: center; cursor: pointer; } .adm .check input { display: none; }
+.adm .check i { width: 2.3rem; height: 1.3rem; border-radius: 99px; background: var(--tile2); position: relative; flex: none; transition: background .15s; }
+.adm .check i::after { content: ''; position: absolute; left: .18rem; top: .18rem; width: .94rem; height: .94rem; border-radius: 50%; background: #ffffff; transition: transform .15s; }
+.adm .check input:checked + i { background: var(--accent); } .adm .check input:checked + i::after { transform: translateX(1rem); background: #1b1c1f; }
+.adm .empty { padding: 1.6rem; text-align: center; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.adm .hint2 { font-size: .72rem; color: var(--muted); line-height: 1.45; }
+
+/* ============================================================================
+   Garden · efeito padrão dos botões clicáveis (todas as interfaces)
+   Base: Uiverse.io · vinodjangid07 "wonderful-yak-52", na paleta Garden
+   Ao passar o mouse: uma placa de vidro clara gira por trás do botão (pivô embaixo)
+   e o botão ganha desfoque. Botão de ícone gira 35°; botão de texto, 8°.
+   ============================================================================ */
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled) {
+  position: relative; isolation: isolate;
+  transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s, transform .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: rgba(43, 181, 216, .16); border: 1px solid rgba(43, 181, 216, .45);
+  opacity: 0; transform-origin: bottom; transition: transform .3s, opacity .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled):hover { backdrop-filter: blur(4px); }
+:is(button.btn, button.ed-btn, button.g-btn, button.cbtn, button.go):not(:disabled):hover::before { opacity: 1; transform: rotate(8deg); }
+:is(button.hb, button.ib, button.ibtn, button.x, button.close-pill):not(:disabled):hover::before { opacity: 1; transform: rotate(35deg); }
+
+/* barra Garden padrão: trilho claro translúcido, barra cresce com scaleX */
+.bar .track { height: 1em; border-radius: 8px; background: rgba(43, 181, 216, .27); }
+.bar .track i { border-radius: 8px; background: #2bb5d8; transform-origin: 0 50%; transform: scaleX(0); transition: transform .1s linear; }
+.bar.far .track i { background: #8d9299; }
+
+/* ==== Garden · barra padrão de progresso (igual à Garden-UI): só a barra e o texto, acima do HUD ==== */
+.bar { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: calc(3vh + 2.9rem + 2.2rem) !important; transform: translateX(-50%) !important;
+  width: 20rem !important; max-width: 80vw; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; pointer-events: none; }
+.bar .row { display: flex; justify-content: center; margin: 0 0 .4rem; }
+.bar #barLabel { font-family: 'Oswald', sans-serif; font-size: .95rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #2bb5d8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar #barHint { display: none; }
+.bar .track { margin: 0 !important; height: .55rem !important; border-radius: 99px !important; background: rgba(20, 21, 22, .6) !important; box-shadow: inset 0 0 0 1px rgba(43, 181, 216, .2), 0 2px 8px rgba(0, 0, 0, .4); }
+.bar .track i { border-radius: 99px !important; background: #2bb5d8; transform-origin: 50% 50% !important; } /* enche do meio para as pontas */
+
+
+/* ==== Garden · área livre da HUD ==== */
+/* relógio/cidade, dinheiro e logo em cima · barras e minimapa embaixo: os painéis ficam no meio */
+:root { --garden-hud-top: 13vh; --garden-hud-bot: 11vh; --garden-hud-free: calc(100vh - var(--garden-hud-top) - var(--garden-hud-bot)); --garden-hud-mid: calc(var(--garden-hud-top) + var(--garden-hud-free) / 2); }
+.panel:not(.menuv2):not(.scene3d):not(.fbook) { max-height: var(--garden-hud-free); top: var(--garden-hud-mid); }
+
+/* 24/11 · cartão do animal: canto direito, acima das barras de tarefa */
+.acard { position: fixed; right: 2rem; top: 30vh; width: 17rem; background: var(--panel); border-radius: 1rem; padding: .8rem .95rem;
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 2, .45); border-left: 3px solid var(--accent); animation: in .3s cubic-bezier(.23,1,.32,1); }
+.acard .ah { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.acard .ah b { font-size: 1.05rem; }
+.acard .ah small { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.acard .needs { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; margin-top: .55rem; }
+.acard .nd { display: flex; align-items: center; gap: .4rem; padding: .3rem .45rem; border-radius: .55rem; background: var(--tile); font-size: .74rem; font-weight: 600; color: var(--soft); }
+.acard .nd i { width: .55rem; height: .55rem; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+.acard .nd.ok { color: #ffffff; } .acard .nd.ok i { background: var(--accent); border-color: var(--accent); }
+.acard .nd.no i { background: transparent; border-style: dashed; }
+.acard .st { margin-top: .55rem; font-size: .76rem; color: var(--muted); line-height: 1.35; }
+.acard .st.ready { color: var(--ink); background: var(--accent); padding: .35rem .5rem; border-radius: .55rem; font-weight: 700; }
+
+/* animal morto no painel: vermelho discreto com contagem */
+.adm .tag.dead, .adm .chip.dead { background: rgba(196, 64, 52, .18); color: #f0b3aa; border: 1px solid rgba(196, 64, 52, .45); }
+.adm .tag.dead b, .adm .chip.dead b { font-variant-numeric: tabular-nums; }

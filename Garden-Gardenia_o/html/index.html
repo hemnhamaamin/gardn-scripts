@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+  <meta charset="UTF-8">
+  <title>Madame Gardenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toasts"></div>
+
+  <div id="shop" class="hidden">
+    <div class="panel">
+      <!-- raminho decorativo -->
+      <svg class="sprig" viewBox="0 0 220 120" aria-hidden="true">
+        <path d="M6 112 C60 96 104 70 150 24" />
+        <path d="M40 101 C36 86 44 74 58 70 C60 84 52 96 40 101Z" />
+        <path d="M72 88 C72 72 82 62 96 60 C96 75 86 85 72 88Z" />
+        <path d="M100 70 C104 56 116 48 130 49 C126 63 114 70 100 70Z" />
+        <path d="M58 104 C72 98 86 100 94 110 C80 114 68 112 58 104Z" />
+        <path d="M92 84 C106 80 118 84 124 94 C110 98 98 95 92 84Z" />
+        <circle cx="152" cy="22" r="9" /><circle cx="152" cy="22" r="3.4" class="dot" />
+        <circle cx="134" cy="36" r="6" /><circle cx="170" cy="38" r="5" />
+      </svg>
+
+      <header>
+        <span class="sticker"><svg viewBox="0 0 48 48"><g fill="#fff"><ellipse cx="24" cy="12.5" rx="6.5" ry="9.5"/><ellipse cx="24" cy="35.5" rx="6.5" ry="9.5"/><ellipse cx="12.5" cy="24" rx="9.5" ry="6.5"/><ellipse cx="35.5" cy="24" rx="9.5" ry="6.5"/></g><circle cx="24" cy="24" r="5.5" fill="#2bb5d8"/></svg></span>
+        <div class="tt">
+          <h1 id="t-title">Madame Gardenia</h1>
+          <p id="t-lead"></p>
+        </div>
+        <span class="chip-loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="t-here"></span> <b id="location">—</b></span>
+        <span class="chip-cash"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg><b id="cash">0.00</b> <small id="money-label">$</small></span>
+        <button class="lang" id="b-lang">PT</button>
+        <button class="x" id="b-close" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="sell"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1C9.5 14.4 12 13 13 12"/></svg><span id="t-tab-sell"></span><i id="n-sell">0</i></button>
+        <button class="tab" data-tab="buy"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="t-tab-buy"></span><i id="n-buy">0</i></button>
+        <span class="quote" id="t-quote"></span>
+      </nav>
+
+      <div class="body">
+        <section class="list">
+          <div class="filters">
+            <div class="chips" id="chips"></div>
+            <label class="toggle"><input type="checkbox" id="only-owned"><span></span><em id="t-owned"></em></label>
+          </div>
+          <div class="grid" id="grid"></div>
+        </section>
+
+        <aside class="detail">
+          <div class="card empty" id="card-empty">
+            <svg viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="24" cy="12.5" rx="6.5" ry="9.5"/><ellipse cx="24" cy="35.5" rx="6.5" ry="9.5"/><ellipse cx="12.5" cy="24" rx="9.5" ry="6.5"/><ellipse cx="35.5" cy="24" rx="9.5" ry="6.5"/><circle cx="24" cy="24" r="4"/></g></svg>
+            <p id="t-pick"></p>
+          </div>
+
+          <div class="card" id="card" hidden>
+            <div class="pic"><img id="d-img" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"></div>
+            <span class="tag" id="d-cat"></span>
+            <h2 id="d-name">—</h2>
+            <p class="desc" id="d-desc"></p>
+            <div class="rows">
+              <div><span id="t-have"></span><b id="d-owned">0</b></div>
+              <div><span id="t-unit"></span><b id="d-price">0.00</b></div>
+            </div>
+            <div class="qty">
+              <button class="sq" id="q-minus">−</button>
+              <input type="number" id="q-input" min="0" value="1">
+              <button class="sq" id="q-plus">+</button>
+              <button class="sq max" id="btn-max">MAX</button>
+            </div>
+            <input type="range" id="q-range" min="0" max="1" value="1">
+            <div class="total"><span id="t-total"></span><b id="d-total">0.00</b></div>
+            <button class="btn" id="btn-go"></button>
+          </div>
+
+          <button class="sell-all" id="btn-sell-all"><span id="t-sellall"></span><b id="all-total">0.00</b></button>
+        </aside>
+      </div>
+
+      <footer><kbd>ESC</kbd> <span id="t-esc"></span></footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+<script src="garden-brand.js"></script></body>
+</html>

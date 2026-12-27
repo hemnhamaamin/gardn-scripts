@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+<meta charset="utf-8">
+<title>Garden Fishing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="fishhud" class="fishhud hidden">
+  <div class="fh-title"><span class="fh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5M16 17.93a9.77 9.77 0 0 1 0-11.86M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg></span><b id="fh-t"></b></div>
+  <div class="fh-sub" id="fh-s"></div>
+  <div class="fh-bait hidden" id="fh-b"></div>
+  <div class="fh-ten hidden" id="fh-ten"><div class="fh-ten-l"><span data-t="tension"></span><b id="fh-tv"></b></div><div class="fh-bar"><i id="fh-bar"></i></div></div>
+  <div class="fh-rows" id="fh-rows"></div>
+</div>
+<div id="bobber" class="bobber hidden"><svg viewBox="0 0 40 60"><line x1="20" y1="2" x2="20" y2="14" stroke="#f8f6f2" stroke-width="2.5" stroke-linecap="round"/><path d="M6 30 A14 14 0 0 1 34 30 Z" fill="#787e88"/><path d="M6 30 A14 14 0 0 0 34 30 Z" fill="#f8f6f2"/><rect x="5" y="28.5" width="30" height="3" fill="#1b1c1f"/></svg></div>
+<div id="gtoasts" class="gtoasts"></div>
+<div id="baitpick" class="bpk hidden">
+  <header><span class="sticker"><svg viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5M16 17.93a9.77 9.77 0 0 1 0-11.86M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg></span><h1 data-t="pick_title"></h1><button class="hb x" id="bpclose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="bp-cur" id="bp-cur"></div>
+  <div class="opts" id="bp-list"></div>
+  <div class="bp-keys"><span><kbd id="bp-key">U</kbd> <em data-t="pick_close"></em></span><span data-t="pick_tip"></span></div>
+</div>
+<div id="prompt" class="prompt hidden"><span class="pk" id="pk">ALT</span><div><b id="pt"></b><small id="ps"></small></div></div>
+
+<!-- 27/11: loja no padrão do Cartório (Garden-Craft): título grande à esquerda, cards, detalhe à direita -->
+<div id="shop" class="hidden">
+  <div class="bench">
+    <div class="bl">
+      <div class="big"><h1 data-t="big"></h1><em data-t="bigsub"></em></div>
+      <div class="vcat"><b id="vendor"></b><p data-t="vsub"></p></div>
+      <div class="tabs" id="stabs"></div>
+      <div class="limit"><span><i data-t="money"></i> <b id="money">$0.00</b></span><span id="lim2"></span></div>
+      <div class="fchips" id="fchips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="foot"><span>ESC · <i data-t="close"></i></span><div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div></div>
+    </div>
+    <div></div>
+    <div class="br" id="detail"></div>
+  </div>
+</div>
+<div id="admin" class="hidden">
+  <div class="apanel">
+    <div class="head"><span class="sticker"><svg viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5M16 17.93a9.77 9.77 0 0 1 0-11.86M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg></span><div class="tt"><h1 data-t="a_title"></h1><p data-t="a_sub"></p></div>
+      <div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+      <button class="hb" id="aclose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="amain">
+      <div class="side" id="aside"></div>
+      <section id="apane" class="apane"></section>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+<script src="app.js"></script>
+  <script src="nui://Garden-UI/html/garden-3d.js"></script>
+</body>
+</html>

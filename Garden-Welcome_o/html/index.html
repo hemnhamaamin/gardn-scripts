@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+  <meta charset="UTF-8">
+  <title>Garden Welcome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="panel" id="panel">
+      <header>
+        <span class="sticker"><img src="img/g-white.png" alt=""></span>
+        <div class="tt"><h1 id="h-title">Garden Welcome</h1><p id="h-sub"></p></div>
+        <button class="lang" id="b-lang">PT</button>
+        <button class="x" id="b-close" hidden aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </header>
+      <div class="prog" id="prog"><i><b id="prog-b"></b></i><span id="prog-t"></span></div>
+      <div class="body">
+        <nav class="steps" id="steps"></nav>
+        <section class="view" id="view"></section>
+      </div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

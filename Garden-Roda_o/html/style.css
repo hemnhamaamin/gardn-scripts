@@ -1,0 +1,76 @@
+@font-face { font-family: 'Oswald'; src: url('fonts/oswald.woff') format('woff'); font-weight: 200 700; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter.woff') format('woff'); font-weight: 100 900; }
+/* paleta Garden: preto e branco com contraste (mesmo visual da roda das Poses) */
+:root { --panel: rgba(24, 25, 27, .96); --tile: #25272b; --tile2: #313439; --tile3: #3c3f44; --line2: rgba(255, 255, 255, .13);
+  --text: #f6f5f1; --soft: #c9cdd2; --muted: #92969e; --accent: #2bb5d8; --ink: #1b1c1f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(11px, 1.28vh, 18px); }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+body { font-family: 'Inter', sans-serif; color: var(--text); user-select: none; }
+svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[hidden] { display: none !important; }
+
+.wheel { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at center, rgba(0, 0, 2, .45), transparent 58%); animation: tin .18s; }
+.wh { position: relative; width: 33rem; height: 33rem; }
+.wh .ring { position: absolute; inset: 3.4rem; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .16); }
+.sl8 { position: absolute; width: 6.4rem; height: 6.4rem; margin: -3.2rem 0 0 -3.2rem; border-radius: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  padding: .4rem; text-align: center; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 2, .45); transition: transform .12s, background .12s, color .12s; cursor: pointer; }
+.sl8 .ico { width: 3rem; height: 2.4rem; display: grid; place-items: center; }
+.sl8 .ico img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 .2rem .35rem rgba(0, 0, 0, .55)); }
+.sl8 .ico.sym { width: 2.2rem; height: 2.2rem; border-radius: .6rem; background: var(--accent); color: var(--ink); }
+.sl8 .ico.sym svg { stroke: var(--ink); }
+.sl8 b { font-size: .64rem; font-weight: 700; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sl8 small { position: absolute; top: .35rem; left: .45rem; font: 800 .56rem 'Inter'; color: var(--muted); }
+.sl8 .tag { position: absolute; top: .35rem; right: .4rem; font: 800 .5rem 'Inter'; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sl8.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 .6rem 1.6rem rgba(0, 0, 2, .45); }
+.sl8.bag { opacity: .82; }
+.sl8.hov { transform: scale(1.08); background: var(--accent); color: var(--ink); border-color: var(--accent); opacity: 1; }
+.sl8.hov small, .sl8.hov .tag { color: var(--ink); }
+.sl8.hov .ico.sym { background: var(--ink); color: var(--accent); }
+.sl8.hov .ico.sym svg { stroke: var(--accent); }
+.sl8.hov .ico img { filter: drop-shadow(0 .15rem .25rem rgba(0, 0, 0, .35)); }
+.center { position: absolute; left: 50%; top: 50%; width: 8.4rem; height: 8.4rem; margin: -4.2rem 0 0 -4.2rem; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .25rem; background: var(--accent); color: var(--ink); text-align: center; padding: 1rem; }
+.center h2 { font: 700 1rem/1.05 'Oswald'; text-transform: uppercase; }
+.center small { font-size: .58rem; font-weight: 700; opacity: .75; }
+.center kbd { display: inline-grid; place-items: center; min-width: 2.2rem; height: 1.2rem; padding: 0 .35rem; margin-top: .2rem; border-radius: .35rem; background: var(--ink); color: var(--accent); font: 800 .58rem 'Inter'; }
+@keyframes tin { from { opacity: 0; transform: scale(.97); } }
+
+/* abas (igual à roda nativa: armas / itens) */
+.wheel { grid-template-rows: auto auto auto; align-content: center; gap: 1rem; }
+.tabs { display: flex; gap: .4rem; padding: .3rem; border-radius: 99px; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 2, .45); }
+.tb { display: inline-flex; align-items: center; gap: .45rem; height: 2.1rem; padding: 0 .9rem; border: 0; border-radius: 99px; background: none; color: var(--soft);
+  font: 700 .9rem 'Oswald'; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.tb kbd { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; border-radius: .3rem; background: var(--tile3); color: var(--text); font: 800 .58rem 'Inter'; }
+.tb.on { background: var(--accent); color: var(--ink); }
+.tb.on kbd { background: var(--ink); color: var(--accent); }
+.sl8 .tag.amt { color: var(--soft); font-size: .58rem; letter-spacing: 0; }
+.sl8.hov .tag.amt { color: var(--ink); }
+
+/* ============================================================================
+   Garden · efeito padrão dos botões clicáveis (todas as interfaces)
+   Base: Uiverse.io · vinodjangid07 "wonderful-yak-52", na paleta Garden
+   Ao passar o mouse: uma placa de vidro clara gira por trás do botão (pivô embaixo)
+   e o botão ganha desfoque. Botão de ícone gira 35°; botão de texto, 8°.
+   ============================================================================ */
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled) {
+  position: relative; isolation: isolate;
+  transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s, transform .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: rgba(43, 181, 216, .16); border: 1px solid rgba(43, 181, 216, .45);
+  opacity: 0; transform-origin: bottom; transition: transform .3s, opacity .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled):hover { backdrop-filter: blur(4px); }
+:is(button.btn, button.ed-btn, button.g-btn, button.cbtn, button.go):not(:disabled):hover::before { opacity: 1; transform: rotate(8deg); }
+:is(button.hb, button.ib, button.ibtn, button.x, button.close-pill):not(:disabled):hover::before { opacity: 1; transform: rotate(35deg); }
+
+/* 29/11 · munições da arma (R troca) */
+.ammo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem; max-width: 38rem; padding: .35rem; border-radius: 1rem; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 2, .45); }
+.ammo .ah { display: inline-flex; align-items: center; gap: .45rem; padding: 0 .5rem; font: 700 .8rem 'Oswald'; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.ammo .ah kbd { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; border-radius: .3rem; background: var(--accent); color: var(--ink); font: 800 .58rem 'Inter'; }
+.ammo .am { display: inline-flex; align-items: center; gap: .4rem; height: 1.9rem; padding: 0 .75rem; border: 1px solid var(--line2); border-radius: 99px; background: var(--tile); color: var(--soft); font: 700 .66rem 'Inter'; cursor: pointer; }
+.ammo .am i { font-style: normal; color: var(--muted); font-weight: 800; }
+.ammo .am.on { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.ammo .am.on i { color: var(--ink); }

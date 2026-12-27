@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script><meta charset="utf-8"><title>Garden Bueiros</title><link rel="stylesheet" href="style.css"><style id="garden-dream-toggle">body.nodream [data-tab="sonho"],body.nodream #sDream,body.nodream [data-t="sDream"]{display:none!important}body.nodream .stats>div:has(#sDream){display:none!important}</style><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="admin"){document.body.classList.toggle("nodream",m.dream!==true)}});document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("nodream")});</script></head>
+<body>
+  <div id="adm" hidden>
+    <div class="panel">
+      <header>
+        <span class="stk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 9h8M8 12h8M8 15h8"/></svg></span>
+        <div class="ttl"><small>Garden · Staff</small><h1 data-t="title">Bueiros</h1></div>
+        <nav id="tabs"><button data-tab="cima" class="on" data-t="tUp">Bueiros da cidade</button><button data-tab="baixo" data-t="tDown">Saídas do Submundo</button><button data-tab="sonho" data-t="tDream">Lugares do sonho</button><button data-tab="logs" data-t="tLogs">Registro</button></nav>
+        <button class="btn o sm" id="bLang">PT</button>
+        <button class="btn g sm" id="bX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <section id="pList" class="pg">
+        <div class="mark">
+          <div><h3 id="markH">Marcar aqui</h3><p class="muted" id="markP"></p></div>
+          <div class="row"><input class="inp" id="mName" maxlength="60"><button class="btn w" id="bMark" data-t="mark">Marcar</button><button class="btn g" id="bAim" data-t="aim">Marcar com a mira</button></div>
+        </div>
+        <div class="stats"><div><b id="sUp">0</b><span data-t="sUp">bueiros</span></div><div><b id="sDown">0</b><span data-t="sDown">saídas</span></div><div><b id="sDream">0</b><span data-t="sDream">sonhos</span></div></div>
+        <div id="list" class="list"></div>
+      </section>
+      <section id="pLogs" class="pg" hidden><div id="logList" class="list"></div></section>
+    </div>
+  </div>
+  <!-- descida / subida (04/12) -->
+  <div id="desc" hidden>
+    <video id="dVid" class="dvid" src="video/bueiro_fundo.webm" muted loop playsinline preload="auto"></video><div class="dvig"></div>
+    <div class="ladder"><div class="rail l"></div><div class="rail r"></div><div class="rungs2"></div><div class="lamp"></div></div>
+    <div class="drip"><i></i><i></i><i></i><i></i></div>
+    <div class="dc">
+      <div class="dhead">
+        <span class="stk dstk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7 9.5h10M6.5 12h11M7 14.5h10"/></svg></span>
+        <div><small class="eyebrow">Garden · <span id="dEy"></span></small><h2 id="dT"></h2></div>
+      </div>
+      <p class="dsub" id="dN"></p>
+      <ol id="dSteps"><li data-s="1"></li><li data-s="2"></li><li data-s="3"></li></ol>
+      <div class="dfoot">
+        <div class="dseg"><i id="dBar"></i></div>
+        <div class="dpct"><b id="dPct">0%</b><span id="dLoad"></span></div>
+      </div>
+    </div>
+    <div class="dready" id="dReady" hidden><kbd>ALT</kbd><span id="dRT"></span></div>
+    <p class="tip" id="dTip"></p>
+  </div>
+  <div id="rev" hidden><span class="orn"></span><h2 id="rT"></h2><em id="rS"></em><p id="rN"></p><span class="orn"></span></div>
+  <!-- clima e sons do Submundo (04/12) · /submundo_admin -->
+  <div id="c_adm" hidden>
+    <div class="panel">
+      <header>
+        <span class="stk"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18V9a6 6 0 0 1 12 0v9M9 18v-5h6v5"/></svg></span>
+        <div class="ttl"><small>Garden · Staff</small><h1 data-t="title">Clima do Submundo</h1></div>
+        <span class="pill" id="c_where"></span>
+        <button class="btn o sm" id="c_bLang">PT</button>
+        <button class="btn g sm" id="c_bX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="body">
+        <section class="card wide">
+          <h3 data-t="hWeather">Clima lá dentro</h3>
+          <p class="muted" data-t="pWeather"></p>
+          <div class="chips" id="c_weathers"></div>
+        </section>
+        <section class="card">
+          <h3 data-t="hBlock">Bloquear</h3>
+          <label class="tg"><input type="checkbox" id="c_noRain"><i></i><span data-t="noRain">Chuva</span></label>
+          <label class="tg"><input type="checkbox" id="c_noWind"><i></i><span data-t="noWind">Vento</span></label>
+          <label class="tg"><input type="checkbox" id="c_noSnow"><i></i><span data-t="noSnow">Neve no chão</span></label>
+        </section>
+        <section class="card">
+          <h3 data-t="hHour">Hora lá dentro</h3>
+          <div class="big" id="c_hourTxt">--</div>
+          <input type="range" id="c_hour" min="-1" max="23" step="1">
+          <p class="muted sm" data-t="pHour"></p>
+        </section>
+        <section class="card">
+          <h3 data-t="hTc">Filtro de cor</h3>
+          <input class="inp" id="c_tc" list="c_tcList" autocomplete="off"><datalist id="c_tcList"></datalist>
+          <div class="rl"><span data-t="tcs">Força</span><b id="c_tcsTxt"></b></div>
+          <input type="range" id="c_tcs" min="0" max="1" step="0.05">
+        </section>
+        <section class="card">
+          <h3 data-t="hSound">Sons</h3>
+          <div class="rl"><span data-t="amb">Som de fundo</span><b id="c_ambTxt"></b></div>
+          <input type="range" id="c_ambVol" min="0" max="0.5" step="0.005">
+          <div class="rl"><span data-t="fx">Barulhinhos (rato, gota, cano)</span><b id="c_fxTxt"></b></div>
+          <input type="range" id="c_fxVol" min="0" max="1" step="0.005">
+          <div class="files" id="c_files"></div>
+        </section>
+        <section class="card wide">
+          <h3 data-t="hZone">Caixa do Submundo</h3>
+          <p class="muted" data-t="pZone"></p>
+          <div class="grid6">
+            <label>X<input class="inp" id="c_zx" type="number" step="0.1"></label><label>Y<input class="inp" id="c_zy" type="number" step="0.1"></label><label>Z<input class="inp" id="c_zz" type="number" step="0.1"></label>
+            <label><span data-t="w">Largura</span><input class="inp" id="c_zsx" type="number" step="1"></label><label><span data-t="l">Comprimento</span><input class="inp" id="c_zsy" type="number" step="1"></label><label><span data-t="h">Altura</span><input class="inp" id="c_zsz" type="number" step="1"></label>
+          </div>
+          <button class="btn g" id="c_bHere" data-t="here">Centro aqui</button>
+        </section>
+      </div>
+      <footer>
+        <button class="btn o" id="c_bReset" data-t="reset">Voltar ao padrão</button>
+        <button class="btn w" id="c_bSave" data-t="save">Salvar para todos</button>
+      </footer>
+    </div>
+  </div>
+  <!-- Beba-me: sonho lúcido (04/12) -->
+  <div id="sleep" hidden><p id="slT"></p><small id="slS"></small></div>
+  <div id="dream" hidden>
+    <span class="dric"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+    <div class="drtx"><small id="drK"></small><b id="drT">1:00</b></div>
+    <div class="drbar"><i id="drBar"></i></div>
+    <span id="drN" hidden></span>
+  </div>
+  <script src="garden-scroll.js"></script><script src="app.js"></script>
+</body>
+</html>

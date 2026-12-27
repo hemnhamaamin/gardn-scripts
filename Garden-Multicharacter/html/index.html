@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+    <meta charset="UTF-8">
+    <title>Garden Characters</title>
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app" class="hidden">
+
+    <!-- ===== carregando ===== -->
+    <div id="loading">
+        <span class="load-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
+        <p id="loading-text"></p>
+        <div class="bar"><i></i></div>
+    </div>
+
+    <!-- ===== lista de personagens (esquerda) ===== -->
+    <section id="list" class="panel" data-drag-panel="list">
+        <header>
+            <div class="title">
+                <h1 data-i18n="title">Characters</h1>
+                <span class="sticker garden-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
+            </div>
+            <p class="lead" data-i18n="lead">Choose who walks the frontier today, or bring a new soul into the world.</p>
+        </header>
+        <div id="slots"></div>
+        <div class="actions">
+            <button class="btn primary" id="play" disabled><span id="play-text">Select a character</span></button>
+            <button class="btn square" id="delete" data-i18n-title="delete" title="Delete" disabled>
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5L18.5 7M9 7V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7"/></svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== informações (direita, embaixo) ===== -->
+    <section id="info" class="panel" data-drag-panel="info" data-drag>
+        <span class="kicker" id="info-kicker"></span>
+        <h2 id="info-name">—</h2>
+        <div class="rows" id="info-rows"></div>
+    </section>
+
+    <!-- dica (canto superior direito) -->
+    <div class="tips">
+        <div class="tip"><span data-i18n-html="tip">Your soul waits between worlds<br>until you choose to ride.</span><i><svg viewBox="0 0 24 24"><path d="M12 3c-4 0-7 3-7 7v10l2.3-1.6L9.7 20 12 18.4l2.3 1.6 2.4-1.6L19 20V10c0-4-3-7-7-7Z"/><circle cx="9.5" cy="10" r="1.2"/><circle cx="14.5" cy="10" r="1.2"/></svg></i></div>
+    </div>
+
+    <!-- ===== modal: criar ===== -->
+    <div class="modal" id="modal-create">
+        <div class="card">
+            <span class="m-icon accent"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <h3 data-i18n="newTitle">New character</h3>
+            <p data-i18n="newText">You will be taken to the character creator. Your new soul will be stored in this slot.</p>
+            <div class="m-actions">
+                <button class="btn ghost" data-close data-i18n="back">Return</button>
+                <button class="btn primary" id="create-confirm" data-i18n="create">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== modal: apagar ===== -->
+    <div class="modal" id="modal-delete">
+        <div class="card light">
+            <span class="m-icon danger"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5L18.5 7M9 7V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7"/></svg></span>
+            <h3 data-i18n="delTitle">Delete character?</h3>
+            <p><b id="del-name"></b> <span data-i18n="delText">will be gone forever. This can not be undone.</span></p>
+            <div class="m-actions">
+                <button class="btn ghost" data-close data-i18n="back">Return</button>
+                <button class="btn danger" id="delete-confirm" data-i18n="delete">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="script.js"></script>
+<script src="garden-drag.js"></script>
+</body>
+</html>

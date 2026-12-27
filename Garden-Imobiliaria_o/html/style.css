@@ -1,0 +1,156 @@
+@font-face { font-family: 'Oswald'; src: url('fonts/oswald.woff') format('woff'); font-weight: 200 700; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter.woff') format('woff'); font-weight: 100 900; }
+@font-face { font-family: 'Fell'; src: url('fonts/fell.woff') format('woff'); }
+@font-face { font-family: 'Fell'; src: url('fonts/fell-i.woff') format('woff'); font-style: italic; }
+@font-face { font-family: 'Type'; src: url('fonts/type.woff') format('woff'); }
+:root { --panel: rgba(27, 28, 30, .96); --tile: #2a2c30; --tile2: #33363b; --line: rgba(255, 255, 255, .05); --line2: rgba(255, 255, 255, .12);
+  --soft: #c9cdd2; --muted: #8d9299; --accent: #2bb5d8; --ink: #1b1c1f; --paper: #e9e7e3; --paper2: #dcd9d2; --inkp: #202225; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(11px, 1.28vh, 18px); }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+body { font-family: 'Inter', sans-serif; color: #ffffff; user-select: none; }
+body.hid #root { display: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 99px; }
+.muted { color: var(--muted); }
+
+/* ------------------------------------------------------------------ painéis (preto e branco Garden) */
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: .75rem;
+  padding: 1rem 1.1rem 1.1rem; border-radius: 1.4rem; border: 1px solid var(--line2); box-shadow: 0 1.6rem 3.6rem rgba(0, 0, 2, .55);
+  background-color: var(--panel); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 1.8rem 1.8rem; animation: pin .35s cubic-bezier(.23,1,.32,1); max-width: 96vw; max-height: 92vh; }
+@keyframes pin { from { opacity: 0; margin-top: 1.2rem; } }
+.panel.admin { width: 78rem; height: 86vh; }
+.panel.mini { width: 30rem; max-height: 80vh; }
+.panel.mid { width: 40rem; max-height: 84vh; }
+.head { display: flex; align-items: center; gap: .65rem; }
+.sticker { width: 2.6rem; height: 2.6rem; border-radius: .85rem; display: grid; place-items: center; background: var(--accent); transform: rotate(10deg); flex: none; color: #1b1c1f; }
+.sticker svg { width: 58%; height: 58%; stroke: #1b1c1f; stroke-width: 2.2; }
+.tt { flex: 1; min-width: 0; }
+.tt h1 { font-family: 'Oswald'; font-size: 1.6rem; font-weight: 700; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt p { font-size: .72rem; color: var(--muted); margin-top: .2rem; }
+.hb { height: 2.1rem; min-width: 2.1rem; padding: 0 .6rem; border-radius: .7rem; display: inline-grid; place-items: center; background: var(--tile2); color: var(--soft); font-family: 'Oswald'; font-weight: 600; letter-spacing: .05em; }
+.hb:hover { background: #ffffff; color: var(--ink); }
+.tabs { display: flex; gap: .3rem; flex-wrap: wrap; }
+.tab { display: inline-flex; align-items: center; gap: .4rem; height: 2.2rem; padding: 0 .8rem; border-radius: .75rem; background: var(--tile); border: 1px solid var(--line2);
+  font-family: 'Oswald'; font-size: .84rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); }
+.tab.on { background: #ffffff; color: var(--ink); border-color: #ffffff; }
+.tab .n { min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 99px; background: var(--tile2); color: var(--soft); font: 800 .62rem 'Inter'; display: inline-grid; place-items: center; }
+.tab.on .n { background: var(--ink); color: #ffffff; }
+.body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .7rem; padding-right: .2rem; }
+.cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 24rem 1fr; gap: 1rem; }
+.col { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .55rem; padding-right: .2rem; }
+h3 { font-family: 'Oswald'; font-size: .86rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); display: flex; align-items: center; gap: .5rem; }
+h3::after { content: ''; flex: 1; height: 1px; background: var(--line2); }
+label.f { display: flex; flex-direction: column; gap: .28rem; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 0; }
+.inp { height: 2.2rem; padding: 0 .7rem; border-radius: .65rem; background: var(--ink); border: 1px solid var(--line2); outline: none; font-size: .82rem; width: 100%; color: #ffffff; }
+textarea.inp { height: auto; padding: .55rem .7rem; resize: none; line-height: 1.45; }
+.inp:focus { border-color: var(--accent); }
+select.inp option { background: #2a2c30; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; } .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.row { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; } .row.sp { justify-content: space-between; }
+.btn { height: 2.3rem; padding: 0 .95rem; border-radius: .75rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-family: 'Oswald'; font-size: .9rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; transition: transform .12s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.w { background: #ffffff; color: var(--ink); } .btn.g { background: var(--tile2); color: var(--soft); } .btn.g:hover { background: #ffffff; color: var(--ink); }
+.btn.o { border: 1px solid var(--line2); color: var(--soft); } .btn.red:hover { background: #ffffff; color: #1b1c1f; }
+.btn.sm { height: 1.9rem; padding: 0 .6rem; font-size: .76rem; border-radius: .6rem; }
+.btn.full { width: 100%; } .btn:disabled { opacity: .4; transform: none; cursor: not-allowed; }
+.card { padding: .75rem .8rem; border-radius: 1rem; background: var(--tile); border: 1px solid var(--line2); display: flex; flex-direction: column; gap: .5rem; }
+.li { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: .8rem; background: var(--tile); border: 1px solid transparent; cursor: pointer; }
+.li:hover { border-color: var(--line2); } .li.on { border-color: #ffffff; }
+.li .nm { flex: 1; min-width: 0; } .li .nm b { display: block; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .li .nm small { display: block; font-size: .66rem; color: var(--muted); margin-top: .1rem; }
+.tag { display: inline-flex; align-items: center; height: 1.35rem; padding: 0 .5rem; border-radius: 99px; background: var(--tile2); font: 700 .6rem 'Inter'; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+.tag.w { background: #ffffff; color: var(--ink); } .tag.o { background: transparent; border: 1px solid var(--line2); }
+.toggle { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .76rem; font-weight: 600; color: var(--soft); }
+.toggle span { width: 2.2rem; height: 1.25rem; border-radius: 99px; background: var(--tile2); position: relative; flex: none; }
+.toggle span::after { content: ''; position: absolute; top: .17rem; left: .17rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--soft); transition: transform .2s; }
+.toggle.on span { background: #ffffff; } .toggle.on span::after { transform: translateX(.95rem); background: var(--ink); }
+.empty { padding: 1.2rem; text-align: center; color: var(--muted); font-size: .8rem; }
+.note { font-size: .7rem; color: var(--muted); line-height: 1.45; }
+.pt { display: flex; align-items: center; gap: .4rem; font-size: .72rem; color: var(--soft); }
+.pt code { font: 600 .68rem Consolas, monospace; color: var(--muted); }
+table.t { width: 100%; border-collapse: collapse; font-size: .74rem; }
+table.t th { text-align: left; font: 700 .6rem 'Inter'; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .35rem .4rem; border-bottom: 1px solid var(--line2); position: sticky; top: 0; background: #1c1e21; }
+table.t td { padding: .38rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.codebox { font: 700 1.3rem 'Type', Consolas, monospace; letter-spacing: .12em; padding: .5rem .8rem; border-radius: .7rem; background: #ffffff; color: var(--ink); text-align: center; user-select: text; }
+
+/* ------------------------------------------------------------------ folheto do catálogo (padrão Garden) */
+.panel.leaf { width: 44rem; height: 74vh; }
+.leaf .fil { display: flex; gap: .3rem; flex-wrap: wrap; }
+.leaf .fil button { height: 1.8rem; padding: 0 .65rem; border-radius: 99px; background: var(--tile); border: 1px solid var(--line2); font: 600 .72rem 'Oswald'; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); display: inline-flex; align-items: center; gap: .3rem; }
+.leaf .fil button.on { background: #ffffff; color: var(--ink); border-color: #ffffff; }
+.leaf .fil button svg { width: .9rem; height: .9rem; }
+.leaf .fil .sep { flex: 1; }
+.leaf .lv { flex: 1; min-height: 0; display: grid; grid-template-columns: 12.5rem 1fr; gap: .8rem; }
+.leaf .idx { overflow: auto; display: flex; flex-direction: column; gap: .35rem; padding-right: .2rem; }
+.leaf .ix { display: flex; gap: .5rem; padding: .4rem; border-radius: .8rem; background: var(--tile); border: 1px solid transparent; cursor: pointer; align-items: center; }
+.leaf .ix:hover { border-color: var(--line2); } .leaf .ix.on { border-color: #ffffff; }
+.leaf .ix .th { width: 3.2rem; height: 2.4rem; border-radius: .5rem; background: var(--tile2) center/cover; flex: none; filter: grayscale(1) contrast(.92) brightness(1.04); }
+.leaf .ix b { font-size: .76rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .leaf .ix small { font-size: .6rem; color: var(--muted); }
+.leaf .pg { overflow: auto; display: flex; flex-direction: column; gap: .55rem; padding-right: .2rem; }
+.leaf .hero { width: 100%; aspect-ratio: 16 / 9; border-radius: 1rem; background: var(--tile2) center/cover; position: relative; flex: none; filter: grayscale(1) contrast(.92) brightness(1.04); border: 1px solid var(--line2); }
+.leaf .hero .tag { position: absolute; left: .6rem; top: .6rem; }
+.leaf .thumbs { display: flex; gap: .35rem; overflow: auto; flex: none; }
+.leaf .thumbs i { width: 3.6rem; height: 2.4rem; border-radius: .45rem; background: var(--tile2) center/cover; cursor: pointer; flex: none; border: 1px solid transparent; filter: grayscale(1); }
+.leaf .thumbs i.on { border-color: #ffffff; }
+.leaf h2 { font-family: 'Oswald'; font-size: 1.5rem; font-weight: 700; text-transform: uppercase; line-height: 1.05; }
+.leaf .addr { font-size: .74rem; color: var(--muted); margin-top: -.3rem; }
+.leaf .facts { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.leaf .facts div { padding: .4rem .55rem; border-radius: .6rem; background: var(--tile); font-size: .74rem; }
+.leaf .facts b { display: block; font: 700 .56rem 'Inter'; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.leaf .desc { font-size: .8rem; line-height: 1.55; color: var(--soft); white-space: pre-wrap; }
+.leaf .price { font: 700 1.35rem 'Oswald'; letter-spacing: .04em; }
+.leaf .cover { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; padding: 1rem; }
+.leaf .cover img { width: 4.2rem; }
+.leaf .cover h2 { font-size: 1.8rem; } .leaf .cover p { font-size: .78rem; color: var(--muted); max-width: 22rem; }
+.redeem { display: flex; gap: .4rem; width: 100%; max-width: 24rem; }
+.redeem input { flex: 1; height: 2.1rem; padding: 0 .7rem; border-radius: .65rem; background: var(--ink); border: 1px solid var(--line2); outline: none; font: 700 .86rem 'Type', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: #ffffff; }
+.redeem input:focus { border-color: var(--accent); }
+
+/* ------------------------------------------------------------------ contrato e escritura (padrão Garden, com cara de documento) */
+.panel.doc { width: 30rem; max-height: 86vh; }
+.doc .docbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .5rem; }
+.doc .sheet { border-radius: 1rem; background: var(--tile); border: 1px solid var(--line2); padding: .7rem .85rem; display: flex; flex-direction: column; gap: .1rem; }
+.doc .ln { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--line2); font-size: .8rem; }
+.doc .ln:last-child { border-bottom: 0; }
+.doc .ln b { font: 700 .58rem 'Inter'; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); align-self: center; }
+.doc .clause { font-size: .76rem; line-height: 1.5; color: var(--soft); }
+.doc .sig { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.doc .sig > div { text-align: center; padding: .5rem .3rem .35rem; border-radius: .8rem; background: var(--tile); border: 1px solid var(--line2); }
+.doc .sig .nm { font: italic 1.25rem 'Fell'; min-height: 1.6rem; color: #ffffff; }
+.doc .sig small { display: block; font: 700 .56rem 'Inter'; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: .2rem; }
+.doc .stampc { align-self: center; width: 4.6rem; height: 4.6rem; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; font: 700 .52rem 'Oswald'; letter-spacing: .1em; text-align: center; transform: rotate(-12deg); color: var(--soft); opacity: .8; }
+.doc pre { font: .8rem/1.55 'Inter'; white-space: pre-wrap; color: var(--soft); }
+
+/* ------------------------------------------------------------------ avisos */
+.toasts { position: fixed; right: 1.2rem; top: 1.2rem; display: flex; flex-direction: column; gap: .4rem; z-index: 9; }
+.toast { padding: .6rem .9rem; border-radius: .8rem; background: var(--panel); border: 1px solid var(--line2); font-size: .8rem; max-width: 22rem; animation: pin .3s; }
+
+/* ============================================================================
+   Garden · efeito padrão dos botões clicáveis (todas as interfaces)
+   Base: Uiverse.io · vinodjangid07 "wonderful-yak-52", na paleta Garden
+   Ao passar o mouse: uma placa de vidro clara gira por trás do botão (pivô embaixo)
+   e o botão ganha desfoque. Botão de ícone gira 35°; botão de texto, 8°.
+   ============================================================================ */
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled) {
+  position: relative; isolation: isolate;
+  transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s, transform .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: rgba(43, 181, 216, .16); border: 1px solid rgba(43, 181, 216, .45);
+  opacity: 0; transform-origin: bottom; transition: transform .3s, opacity .3s;
+}
+:is(button.btn, button.hb, button.ib, button.ibtn, button.ed-btn, button.g-btn, button.cbtn, button.x, button.close-pill, button.go):not(:disabled):hover { backdrop-filter: blur(4px); }
+:is(button.btn, button.ed-btn, button.g-btn, button.cbtn, button.go):not(:disabled):hover::before { opacity: 1; transform: rotate(8deg); }
+:is(button.hb, button.ib, button.ibtn, button.x, button.close-pill):not(:disabled):hover::before { opacity: 1; transform: rotate(35deg); }
+
+
+/* ==== Garden · área livre da HUD ==== */
+/* relógio/cidade, dinheiro e logo em cima · barras e minimapa embaixo: os painéis ficam no meio */
+:root { --garden-hud-top: 13vh; --garden-hud-bot: 11vh; --garden-hud-free: calc(100vh - var(--garden-hud-top) - var(--garden-hud-bot)); --garden-hud-mid: calc(var(--garden-hud-top) + var(--garden-hud-free) / 2); }
+.panel:not(.menuv2):not(.scene3d):not(.fbook) { max-height: var(--garden-hud-free); top: var(--garden-hud-mid); }
+.toasts { top: 15vh !important; }

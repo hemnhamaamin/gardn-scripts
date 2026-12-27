@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garden Ped Editor</title>
+  <link rel="stylesheet" href="css/garden-ui.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Main window -->
+  <div class="win g-surface" id="win" hidden>
+    <header class="win-head" id="winHead">
+      <div class="brandrow">
+        <img class="logo" src="img/logo.png" alt="Garden Studios">
+        <span class="brand-by">Garden Studios</span>
+        <div class="head-btns">
+        <button class="ibtn sm" id="btnFab" data-tip="tip_fab"><svg viewBox="0 0 24 24"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M15 5v5h5"/><path d="M4 13c3-2 5 2 8 0s5 2 8 0"/></svg></button>
+        <button class="ibtn sm" id="btnHide" data-tip="tip_hide"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.4 5.2A9.9 9.9 0 0 1 12 5c5 0 8.5 4.4 9.5 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.5 8 3.1 10 2.5 12c1 2.6 4.5 7 9.5 7 1.7 0 3.2-.5 4.5-1.2"/></svg></button>
+        <button class="ibtn sm" id="btnMin" data-tip="tip_min"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="ibtn sm danger" id="btnClose" data-tip="tip_close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      </div>
+      <h1 class="hero g-display"><span data-t="title">Ped Editor</span><span class="face"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span></h1>
+      <p class="hero-sub" data-t="hero_sub">Crie, vista e teste peds em tempo real.</p>
+      <div class="pedchip" id="pedLabel">—</div>
+    </header>
+
+    <div class="win-body" id="winBody">
+      <!-- Tabs -->
+      <nav class="tabs pills" id="tabs">
+        <button data-tab="peds" class="active" data-t="tab_peds">Peds</button>
+        <button data-tab="clothes" data-t="tab_clothes">Roupas</button>
+        <button data-tab="meta" data-t="tab_meta">Metatag</button>
+        <button data-tab="look" data-t="tab_look">Look</button>
+        <button data-tab="body" data-t="tab_body">Corpo</button>
+        <button data-tab="expr" data-t="tab_expr">Expressões</button>
+        <button data-tab="anim" data-t="tab_anim">Animações</button>
+        <button data-tab="pal" data-t="tab_pal">Paletas</button>
+        <button data-tab="scene" data-t="tab_scene">Cena</button>
+        <button data-tab="hat" data-t="tab_hat">Chapéu</button>
+      </nav>
+
+      <div class="pages">
+        <!-- PEDS -->
+        <section class="page active" data-page="peds">
+          <div class="card outfit-card">
+            <div class="row between">
+              <div>
+                <div class="lbl" data-t="current_ped">Ped atual</div>
+                <div class="mono big" id="curPed">—</div>
+              </div>
+              <div class="stepper">
+                <button class="ibtn sm" id="outPrev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="step-val"><input type="number" id="outNum" min="0" value="0"><span id="outMax">/ 0</span></div>
+                <button class="ibtn sm" id="outNext"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="row gap">
+              <div class="field grow">
+                <input type="text" id="pedCode" data-ph="ph_ped_code" placeholder="Código do ped">
+              </div>
+              <button class="btn primary" id="pedApply" data-t="apply">Aplicar</button>
+            </div>
+            <div class="row tight">
+              <button class="chip" id="baseMale" data-t="base_male">Base MP masc.</button>
+              <button class="chip" id="baseFemale" data-t="base_female">Base MP fem.</button>
+              <button class="chip" id="qRandom" data-t="tip_random">Outfit aleatório</button>
+              <button class="chip" id="undressBody" data-t="undress_body">Despir (manter corpo)</button>
+              <button class="chip" id="undressHead" data-t="undress_head">Só a cabeça</button>
+            </div>
+          </div>
+
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="pedSearch" data-ph="ph_search_peds" placeholder="Buscar ped">
+            <span class="count" id="pedCount">0</span>
+          </div>
+          <div class="seg" id="pedGender">
+            <button data-g="all" class="active" data-t="all">Todos</button>
+            <button data-g="m" data-t="male">Masc.</button>
+            <button data-g="f" data-t="female">Fem.</button>
+          </div>
+          <div class="chips" id="pedCats"></div>
+          <div class="vlist" id="pedList"></div>
+        </section>
+
+        <!-- CLOTHES (shop items) -->
+        <section class="page" data-page="clothes">
+          <div class="card quick">
+            <div class="row between"><div class="lbl" data-t="quick_apply">Aplicar direto</div><span class="hint" data-t="quick_hint">&lt;Item&gt; do Codex, código GPE1 ou nome do drawable</span></div>
+            <div class="row gap">
+              <textarea id="quickIn" rows="2" spellcheck="false" class="grow" data-ph="ph_quick" placeholder="Cole aqui e aperte Enter"></textarea>
+              <button class="btn primary" id="quickGo" data-t="apply">Aplicar</button>
+            </div>
+          </div>
+          <div class="seg" id="wardSrc">
+            <button data-w="shop" class="active" data-t="ward_shop">Loja do jogo</button>
+            <button data-w="npc" data-t="ward_npc">Roupas de NPC</button>
+            <button data-w="cat" data-t="ward_cat">Loja NPC</button>
+          </div>
+          <div class="ward" id="wardShop">
+            <p class="note" data-t="clothes_note">Roupas do jogo (shop items). Funcionam no mp_male, mp_female e em cavalos.</p>
+            <div class="seg" id="shopType">
+              <button data-s="auto" class="active" data-t="auto">Auto</button>
+              <button data-s="0" data-t="male">Masc.</button>
+              <button data-s="1" data-t="female">Fem.</button>
+              <button data-s="2" data-t="horse">Cavalo</button>
+            </div>
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="shopSearch" data-ph="ph_search_clothes" placeholder="Buscar roupa">
+              <span class="count" id="shopCount">0</span>
+            </div>
+            <div class="chips" id="shopCats"></div>
+            <div class="row gap tight">
+              <label class="check"><input type="checkbox" id="shopNamed"><span data-t="only_named">Só com nome</span></label>
+              <span class="grow"></span>
+              <button class="btn ghost sm" id="shopRemoveCat" data-t="remove_category">Remover categoria</button>
+              <div class="seg mini" id="shopView">
+                <button data-v="list" class="active" data-t="view_list">Lista</button>
+                <button data-v="car" data-t="view_arrows">Setas</button>
+              </div>
+            </div>
+            <div class="vlist" id="shopList"></div>
+            <div class="car" id="shopCar" hidden>
+              <button class="ibtn car-btn" id="carPrev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <div class="car-body">
+                <span class="car-cat" id="carCat">—</span>
+                <b id="carName">—</b>
+                <span class="car-idx" id="carIdx">0 / 0</span>
+              </div>
+              <button class="ibtn car-btn" id="carNext"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="ward" id="wardNpc" hidden>
+            <p class="note" data-t="npc_note">Escolha qualquer ped do jogo (ex: cs_dutch) e o outfit. O editor lê as peças dele para você vestir no seu personagem.</p>
+            <div class="row gap">
+              <div class="field grow"><input type="text" id="npcModel" list="pedDatalist" spellcheck="false" placeholder="cs_dutch"></div>
+              <div class="stepper">
+                <button class="ibtn sm" id="npcPrev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="step-val"><input type="number" id="npcOutfit" min="0" value="0"><span id="npcMax">/ 0</span></div>
+                <button class="ibtn sm" id="npcNext"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="row tight">
+              <div class="seg mini" id="npcView">
+                <button data-v="list" class="active" data-t="view_list">Lista</button>
+                <button data-v="car" data-t="view_arrows">Setas</button>
+              </div>
+              <button class="btn ghost sm" id="npcScan" data-t="npc_scan">Ler todos os outfits</button>
+            </div>
+            <div class="row tight">
+              <button class="btn primary sm" id="npcLoad" data-t="npc_load">Carregar peças</button>
+              <button class="btn ghost sm" id="npcApplyAll" data-t="npc_apply_all">Vestir tudo</button>
+              <button class="btn ghost sm" id="npcSkin" data-t="npc_skin">Pegar só a pele</button>
+              <span class="hint grow" id="npcInfo"></span>
+            </div>
+            <div class="chips" id="npcCats"></div>
+            <div id="npcItems" class="items"></div>
+            <div class="carlist" id="npcCar" hidden></div>
+          </div>
+          <div class="ward" id="wardCat" hidden>
+            <p class="note" data-t="cat_note">Todas as roupas de todos os NPCs do jogo, juntas e separadas por categoria. Escolha a categoria e passe com as setas, igual numa loja.</p>
+            <div class="card" id="catAll">
+              <div class="row tight">
+                <button class="btn primary grow" id="catAllM" data-t="cat_all_m">Carregar tudo · Masculino</button>
+                <button class="btn primary grow" id="catAllF" data-t="cat_all_f">Carregar tudo · Feminino</button>
+              </div>
+              <span class="hint" id="catAllInfo"></span>
+            </div>
+            <div class="row tight">
+              <div class="seg mini" id="catGender">
+                <button data-g="auto" class="active" data-t="g_auto">Do ped</button>
+                <button data-g="m" data-t="g_m">Masc.</button>
+                <button data-g="f" data-t="g_f">Fem.</button>
+              </div>
+              <div class="field grow"><input type="text" id="catSearch" spellcheck="false" data-ph="ph_cat_search" placeholder="Filtrar por NPC (ex: valtownfolk)"></div>
+            </div>
+            <div class="chips" id="catCats"></div>
+            <div id="catBox"></div>
+            <div class="card" id="catGen">
+              <div class="row between"><div class="lbl" data-t="cat_gen">Catálogo de roupas de NPC</div><span class="hint" id="catGenInfo"></span></div>
+              <div class="gbar"><i id="catGenBar"></i></div>
+              <div class="row tight" id="catGenBtns">
+                <button class="btn primary sm" id="catGenGo" data-t="cat_gen_go">Gerar catálogo</button>
+                <button class="btn ghost sm" id="catGenStop" data-t="cat_gen_stop" hidden>Pausar</button>
+                <button class="btn ghost sm" id="catGenReset" data-t="cat_gen_reset">Recomeçar do zero</button>
+              </div>
+              <p class="note" data-t="cat_gen_note">Feito uma vez só pela equipe: o editor veste cada NPC do jogo escondido e anota as roupas. Pode pausar e continuar depois.</p>
+            </div>
+          </div>
+          <datalist id="pedDatalist"></datalist>
+          <div class="card" id="shopSel" hidden>
+            <div class="row between">
+              <div class="grow"><div class="lbl" data-t="selected_piece">Peça selecionada</div><div class="mono"><span class="ttl" id="shopSelName">—</span></div></div>
+              <button class="ibtn sm" id="shopSelRename" data-tip="tip_rename"><svg viewBox="0 0 24 24"><path d="M4 7V5h12v2"/><path d="M10 5v14"/><path d="M7.5 19h5"/><path d="M15 15l4-4 2 2-4 4h-2z"/></svg></button>
+              <button class="ibtn sm" id="shopSelClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="mfield"><label data-t="palette">Paleta</label><select id="shopPal"></select></div>
+            <div class="tints" id="shopTints">
+              <div class="tint" data-i="0"><span class="tpick">T0</span><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+              <div class="tint" data-i="1"><span class="tpick">T1</span><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+              <div class="tint" data-i="2"><span class="tpick">T2</span><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+            </div>
+            <p class="hint" data-t="shop_tint_hint">Se a cor não mudar, o albedo da peça é fixo: use "Costura".</p>
+            <div class="row tight">
+              <span class="grow"></span>
+              <button class="btn ghost sm" id="shopCopy" data-t="copy_item">Copiar item</button>
+              <button class="btn primary sm" id="shopSew" data-t="sew">Costura</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- METATAG -->
+        <section class="page" data-page="meta">
+          <div class="card">
+            <div class="row gap">
+              <button class="ibtn sm" id="pieceP"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <select id="pieceSel" class="grow"></select>
+              <button class="ibtn sm" id="pieceN"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="row between">
+              <div class="lbl" id="metaMode" data-t="new_piece">Nova peça</div>
+              <label class="check"><input type="checkbox" id="autoFill" checked><span data-t="auto_fill">Preencher texturas</span></label>
+            </div>
+            <div class="mfield" data-k="drawable"><label>Drawable</label><input type="text" autocomplete="off" spellcheck="false"><button class="ddb" type="button" tabindex="-1" data-t-title="dd_open" title="Ver lista"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small></small></div>
+            <div class="mfield" data-k="albedo"><label>Albedo</label><input type="text" autocomplete="off" spellcheck="false"><button class="ddb" type="button" tabindex="-1" data-t-title="dd_open" title="Ver lista"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small></small></div>
+            <div class="mfield" data-k="normal"><label>Normal</label><input type="text" autocomplete="off" spellcheck="false"><button class="ddb" type="button" tabindex="-1" data-t-title="dd_open" title="Ver lista"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small></small></div>
+            <div class="mfield" data-k="material"><label>Material</label><input type="text" autocomplete="off" spellcheck="false"><button class="ddb" type="button" tabindex="-1" data-t-title="dd_open" title="Ver lista"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small></small></div>
+            <div class="mfield" data-k="palette"><label>Palette</label><input type="text" autocomplete="off" spellcheck="false"><button class="ddb" type="button" tabindex="-1" data-t-title="dd_open" title="Ver lista"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small></small></div>
+
+            <div class="tints" id="metaTints">
+              <div class="tint" data-i="0"><button class="tpick active">T0</button><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+              <div class="tint" data-i="1"><button class="tpick">T1</button><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+              <div class="tint" data-i="2"><button class="tpick">T2</button><input type="range" min="0" max="255" value="0"><input type="number" min="0" max="255" value="0"></div>
+            </div>
+            <div class="palstrip" id="palStrip"></div>
+            <div class="texprev" id="texPrev" hidden>
+              <div class="tp-tiles"></div>
+              <div class="tp-ball"><canvas width="150" height="150"></canvas><span data-t="tp_ball">Prévia 3D</span></div>
+              <small class="tp-note"></small>
+            </div>
+            <div class="row gap tight">
+              <label class="check"><input type="checkbox" id="livePreview" checked><span data-t="live">Ao vivo</span></label>
+              <span class="grow"></span>
+              <button class="btn ghost sm" id="metaClear" data-t="clear">Limpar</button>
+              <button class="btn ghost sm" id="metaCopy" data-t="copy_xml">Copiar XML</button>
+              <button class="btn primary" id="metaApply" data-t="apply">Aplicar</button>
+            </div>
+          </div>
+
+          <div class="card" id="varCard">
+            <div class="row between"><div class="lbl" data-t="vars_title">Variações dos NPCs</div><span class="hint" id="varInfo"></span></div>
+            <p class="note" data-t="vars_note">Albedo, normal, material e paleta que os NPCs usam com esse drawable. Clique para provar.</p>
+            <div class="varlist" id="varList"></div>
+          </div>
+
+          <details class="card fold" open>
+            <summary data-t="paste_codex">Colar lista do Codex</summary>
+            <textarea id="xmlInput" rows="7" spellcheck="false" data-ph="ph_xml" placeholder="Cole vários <Item>...</Item> aqui"></textarea>
+            <div class="row gap tight">
+              <span class="hint grow" id="xmlInfo"></span>
+              <button class="btn ghost sm" id="xmlClear" data-t="clear">Limpar</button>
+              <button class="btn ghost sm" id="xmlEdit" data-t="open_editor">Abrir no editor</button>
+              <button class="btn primary" id="xmlApply" data-t="apply_list">Aplicar lista</button>
+            </div>
+          </details>
+
+          <details class="card fold" id="matCard">
+            <summary data-t="mat_lib">Biblioteca de materiais</summary>
+            <p class="hint" data-t="mat_hint">Clique num material para aplicar na peça que está no editor (vai para o XML). Salve os que a equipe mais usa: couro, veludo, anéis, folhagem...</p>
+            <div class="lbl" data-t="mat_team">Da equipe</div>
+            <div class="chips wrap" id="matTeam"></div>
+            <div class="lbl" data-t="mat_look">Usados no look e no NPC carregado</div>
+            <div class="chips wrap" id="matLook"></div>
+            <div class="row gap">
+              <div class="field grow"><input type="text" id="matName" maxlength="40" data-ph="ph_mat_name" placeholder="Nome (ex.: Couro marrom)"></div>
+              <button class="btn ghost sm" id="matSave" data-t="mat_save">Salvar material da peça</button>
+            </div>
+          </details>
+
+          <details class="card fold">
+            <summary data-t="codex_names">Nomes do Codex</summary>
+            <p class="hint" data-t="codex_hint">Cole o XML do ped/NPC tirado do Codex. O editor aprende os nomes (ex.: WaoPNCA_0x9CC0F279) e passa a exportar igual ao Codex. Vale para a equipe toda.</p>
+            <textarea id="codexIn" rows="4" spellcheck="false" placeholder="&lt;Item&gt;...&lt;/Item&gt;"></textarea>
+            <div class="row gap tight"><span class="hint grow" id="codexCount"></span><button class="btn primary sm" id="codexLearn" data-t="codex_learn">Aprender nomes</button></div>
+          </details>
+
+          <details class="card fold">
+            <summary data-t="hash_tool">Tradutor de hash</summary>
+            <textarea id="hashIn" rows="3" spellcheck="false" data-ph="ph_hash" placeholder="Cole nomes, hashes, nome_0xHASH ou linhas do XML"></textarea>
+            <div class="hashout" id="hashOut"></div>
+          </details>
+        </section>
+
+        <!-- LOOK -->
+        <section class="page" data-page="look">
+          <div class="card">
+            <div class="row between">
+              <div>
+                <div class="lbl" data-t="base">Base</div>
+                <div class="mono" id="lookBase">—</div>
+              </div>
+              <button class="btn ghost sm" id="lookRead" data-t="read_ped">Ler ped do jogo</button>
+            </div>
+          </div>
+          <div class="lbl pad" data-t="applied_pieces">Peças aplicadas</div>
+          <div id="lookItems" class="items"></div>
+
+          <details class="card fold">
+            <summary data-t="export">Exportar</summary>
+            <div class="seg" id="expFmt">
+              <button data-f="xml" class="active">XML</button>
+              <button data-f="code" data-t="share_code">Código</button>
+              <button data-f="lua">Lua</button>
+              <button data-f="json">JSON</button>
+              <button data-f="face" data-t="modeling">Modelagem</button>
+            </div>
+            <div class="row gap tight" id="xmlIndentRow">
+              <span class="lbl" data-t="xml_indent">Recuo</span>
+              <div class="seg mini" id="xmlIndent"><button data-i="4">Codex</button><button data-i="2">2</button><button data-i="0" data-t="indent_none">Nenhum</button></div>
+            </div>
+            <textarea id="expOut" rows="8" readonly spellcheck="false"></textarea>
+            <div class="row gap tight"><span class="hint grow" id="expWarn"></span><button class="btn primary sm" id="expCopy" data-t="copy">Copiar</button></div>
+          </details>
+
+          <details class="card fold" open>
+            <summary data-t="saved_looks">Looks salvos</summary>
+            <div class="row gap">
+              <div class="field grow"><input type="text" id="saveName" data-ph="ph_look_name" placeholder="Nome do look"></div>
+              <button class="btn primary" id="saveLook" data-t="save">Salvar</button>
+            </div>
+            <label class="check"><input type="checkbox" id="saveShared"><span data-t="share_team">Compartilhar com a equipe</span></label>
+            <div id="savedList" class="items"></div>
+            <div class="row gap">
+              <div class="field grow"><input type="text" id="importCode" spellcheck="false" data-ph="ph_import" placeholder="Colar código de look"></div>
+              <button class="btn ghost" id="importBtn" data-t="import">Importar</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- BODY -->
+        <section class="page" data-page="body">
+          <div class="card" id="skinCard">
+            <div class="lbl" data-t="skin_tone">Cor de pele</div>
+            <div class="skins" id="skinTones"></div>
+            <div class="row between">
+              <span class="lbl" data-t="skin_head">Rosto</span>
+              <div class="stepper">
+                <button class="ibtn sm" id="headPrev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="step-val"><span id="headVal">1 / 20</span></div>
+                <button class="ibtn sm" id="headNext"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="row between">
+              <span class="lbl" data-t="skin_body">Corpo</span>
+              <div class="stepper">
+                <button class="ibtn sm" id="sbodyPrev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="step-val"><span id="sbodyVal">1 / 5</span></div>
+                <button class="ibtn sm" id="sbodyNext"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <p class="hint" data-t="skin_npc_hint">No mp_male / mp_female a pele muda na hora. Em peds NPC, use Roupas › Roupas de NPC › "Pegar só a pele" para copiar cabeça e corpo de outro ped.</p>
+          </div>
+          <p class="note" data-t="body_note">Corpo e rosto funcionam no mp_male e mp_female.</p>
+          <div class="card">
+            <div class="lbl" data-t="body_type">Tipo de corpo</div>
+            <div class="chips wrap" id="bodyTypes"></div>
+            <div class="lbl" data-t="weight">Peso</div>
+            <div class="slider"><input type="range" id="weight" min="0" max="20" value="10"><span id="weightVal">10</span></div>
+            <div class="lbl" data-t="scale">Altura (escala)</div>
+            <div class="slider"><input type="range" id="scale" min="80" max="120" value="100"><span id="scaleVal">1.00</span></div>
+          </div>
+          <div class="row between pad">
+            <div class="lbl" data-t="face">Rosto e corpo</div>
+            <button class="btn ghost sm" id="faceReset" data-t="reset">Zerar</button>
+          </div>
+          <div id="faceGroups"></div>
+          <div class="card">
+            <div class="lbl" data-t="free_expr">Expression livre (ID do Codex)</div>
+            <div class="field"><input type="text" id="exprId" spellcheck="false" placeholder="0x84D6 / 33750"></div>
+            <div class="slider"><input type="range" id="exprVal" min="-100" max="100" value="0"><span id="exprValTxt">0.00</span></div>
+            <p class="hint" data-t="expr_hint">Qualquer ID de MetaPedExpression. O valor fica salvo no look e sai no export de Modelagem.</p>
+          </div>
+          <div class="card" id="bodyExport">
+            <div class="row between">
+              <div class="lbl" data-t="body_export">Código da modelagem</div>
+              <div class="seg mini3" id="bodyExpFmt">
+                <button data-f="xml" class="active">XML</button>
+                <button data-f="lua">Lua</button>
+                <button data-f="list" data-t="fmt_list">Lista</button>
+              </div>
+            </div>
+            <textarea id="bodyExpOut" rows="9" readonly spellcheck="false"></textarea>
+            <div class="row gap tight"><span class="hint grow" id="bodyExpInfo"></span><button class="btn primary sm" id="bodyExpCopy" data-t="copy">Copiar</button></div>
+            <div class="lbl" data-t="body_import">Colar modelagem em outro ped</div>
+            <textarea id="bodyImpIn" rows="3" spellcheck="false" data-ph="ph_body_import" placeholder="Cole aqui o XML, o Lua ou a lista da modelagem"></textarea>
+            <div class="row gap tight"><span class="grow"></span><button class="btn ghost sm" id="bodyImpBtn" data-t="apply">Aplicar</button></div>
+          </div>
+        </section>
+
+        <!-- EXPRESSIONS -->
+        <section class="page" data-page="expr">
+          <p class="note" data-t="expr_note">Feições do rosto e jeito de andar. Tudo fica salvo no look e é reaplicado junto com as roupas.</p>
+          <div class="card">
+            <div class="row between">
+              <div class="grow"><div class="lbl" data-t="facial_idle">Feição parada (rosto em repouso)</div><div class="mono" id="facialCur">—</div></div>
+              <button class="btn ghost sm" id="facialClear" data-t="clear">Limpar</button>
+            </div>
+            <div class="chips" id="faceWho"></div>
+            <div class="chips" id="faceVar"></div>
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="faceSearch" data-ph="ph_search_face" placeholder="Buscar feição">
+              <span class="count" id="faceCount">0</span>
+            </div>
+          </div>
+          <div class="vlist" id="faceList"></div>
+          <div class="card">
+            <div class="lbl" data-t="facial_mood">Humor do rosto (ao vivo)</div>
+            <select id="moodSel"></select>
+            <p class="hint" data-t="mood_hint">Fica ativo enquanto o editor está aberto. Para deixar fixo no ped, use a feição parada.</p>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="walk_style">Jeito de andar</div>
+            <div class="chips wrap" id="locoChips"></div>
+            <div class="row gap"><div class="field grow"><input type="text" id="locoFree" spellcheck="false" data-ph="ph_loco" placeholder="Outro archetype"></div><button class="btn ghost sm" id="locoApply" data-t="apply">Aplicar</button></div>
+            <p class="hint" data-t="walk_hint">Use o botão de andar na barra de baixo para ver o ped andando.</p>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="player_mood">Postura do personagem</div>
+            <div class="chips wrap" id="pmoodChips"></div>
+          </div>
+          <div class="card" id="dmgCard">
+            <div class="row between"><div class="lbl" data-t="dmg_title">Sujeira, sangue e marcas</div><span class="hint" id="dmgCount"></span></div>
+            <p class="hint" data-t="dmg_hint">Clique para pôr no ped (dá para somar várias). Fica salvo no look.</p>
+            <div class="chips wrap" id="dmgChips"></div>
+            <div class="row gap"><span class="lbl" data-t="dmg_wet">Roupa molhada</span><input type="range" id="dmgWet" min="0" max="100" value="0" class="grow"><em id="dmgWetVal">0%</em></div>
+            <div class="row gap"><span class="lbl" data-t="dmg_wear">Desgaste</span>
+              <div class="seg grow" id="dmgClean"><button data-c="-1" class="active" data-t="dmg_wear_none">Natural</button><button data-c="0" data-t="dmg_wear_poor">Gasta</button><button data-c="1" data-t="dmg_wear_good">Boa</button><button data-c="2" data-t="dmg_wear_perfect">Perfeita</button></div></div>
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="dmgSearch" data-ph="ph_dmg" placeholder="Buscar marca (PD_Mud, Blood...)">
+              <span class="count" id="dmgAllCount">0</span>
+            </div>
+            <div class="chips wrap" id="dmgList"></div>
+            <div class="row gap tight">
+              <button class="btn ghost sm" id="dmgClrBlood" data-t="dmg_clr_blood">Limpar sangue</button>
+              <button class="btn ghost sm" id="dmgClrDirt" data-t="dmg_clr_dirt">Limpar sujeira</button>
+              <button class="btn ghost sm" id="dmgClrAll" data-t="dmg_clr_all">Limpar tudo</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ANIMATIONS -->
+        <section class="page" data-page="anim">
+          <div class="seg" id="animType">
+            <button data-a="emote" class="active" data-t="emotes">Emotes</button>
+            <button data-a="scenario" data-t="scenarios">Cenários</button>
+            <button data-a="dict" data-t="free_anim">Livre</button>
+          </div>
+          <div id="animListBox" class="stack">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="animSearch" data-ph="ph_search_anim" placeholder="Buscar animação">
+              <span class="count" id="animCount">0</span>
+            </div>
+            <div class="chips" id="emoteCats"></div>
+          </div>
+          <div class="card" id="animDictBox" hidden>
+            <div class="field"><input type="text" id="animDict" spellcheck="false" placeholder="anim dict (ex: amb_misc@world_human_smoke@male_a@idle_a)"></div>
+            <div class="field"><input type="text" id="animName" spellcheck="false" placeholder="anim name (ex: idle_a)"></div>
+            <div class="row tight">
+              <label class="check"><input type="checkbox" id="animLoop" checked><span data-t="loop">Repetir</span></label>
+              <span class="grow"></span>
+              <button class="btn primary sm" id="animPlay" data-t="play">Tocar</button>
+            </div>
+            <p class="hint" data-t="anim_hint">Listas completas de animações: femga/rdr3_discoveries › animations.</p>
+          </div>
+          <div class="vlist" id="animList"></div>
+          <button class="btn" id="animStop" data-t="stop_anim">Parar animação</button>
+        </section>
+
+        <!-- PALETTES -->
+        <section class="page" data-page="pal">
+          <p class="note" data-t="pal_note">Passe o mouse para ver o número da cor. Clique para usar no Metatag (no tint selecionado).</p>
+          <div id="palList" class="items"></div>
+        </section>
+
+        <!-- SCENE -->
+        <section class="page" data-page="scene">
+          <div class="card">
+            <div class="lbl" data-t="rotation">Rotação do ped</div>
+            <div class="slider"><input type="range" id="heading" min="0" max="359" value="0"><span id="headingVal">0°</span></div>
+            <div class="chips wrap">
+              <button class="chip" data-h="0" data-t="front">Frente</button>
+              <button class="chip" data-h="90" data-t="side">Lado</button>
+              <button class="chip" data-h="180" data-t="back_view">Costas</button>
+              <button class="chip" data-h="270" data-t="other_side">Outro lado</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="time">Horário</div>
+            <div class="slider"><input type="range" id="hour" min="0" max="23" value="12"><span id="hourVal">12:00</span></div>
+            <div class="lbl" data-t="weather">Clima</div>
+            <div class="chips wrap" id="weathers"></div>
+            <div class="row gap tight"><span class="grow"></span><button class="btn ghost sm" id="worldReset" data-t="restore">Restaurar</button></div>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="ui_size">Tamanho da interface</div>
+            <div class="slider"><input type="range" id="uiScale" min="70" max="150" value="100"><span id="uiScaleVal">100%</span></div>
+            <div class="lbl" data-t="original_skin">Skin original</div>
+            <div class="row tight">
+              <button class="btn ghost sm" id="restoreBtn" data-t="restore_original">Restaurar original</button>
+              <button class="btn ghost sm" id="setOriginalBtn" data-t="set_original">Usar o ped atual como original</button>
+            </div>
+            <div class="lbl" data-t="language">Idioma</div>
+            <div class="seg" id="langSeg">
+              <button data-l="pt">Português</button>
+              <button data-l="en">English</button>
+              <button data-l="es">Español</button>
+            </div>
+            <div class="lbl" data-t="shortcuts">Atalhos</div>
+            <div class="keys" id="keysHelp"></div>
+          </div>
+        </section>
+
+        <!-- HAT FITTING -->
+        <section class="page" data-page="hat">
+          <p class="note" data-t="hat_note">Prenda um chapéu na cabeça do ped e ajuste altura e ângulo ao vivo. Salve a posição: depois o chapéu do outfit é refeito no Blender com esses números e fica fixo no ped.</p>
+          <div class="card">
+            <div class="row gap tight"><button class="btn sm" id="hatFromPed" data-t="hat_from_ped">Usar o chapéu do ped</button><span class="grow"></span></div>
+            <p class="hint" id="hatSrc" hidden></p>
+            <div class="lbl" data-t="hat_model">Modelo do chapéu</div>
+            <div class="field"><input type="text" id="hatModel" list="hatModels" spellcheck="false" placeholder="p_hatbowler01x"></div>
+            <datalist id="hatModels"></datalist>
+            <div class="lbl" data-t="hat_bone">Osso</div>
+            <div class="seg" id="hatBone"><button data-b="PH_Hat_loc" class="active">PH_Hat_loc</button><button data-b="SKEL_Head">SKEL_Head</button></div>
+            <div class="row gap tight"><span class="grow"></span><button class="btn ghost sm" id="hatClear" data-t="hat_clear">Tirar</button><button class="btn primary sm" id="hatSpawn" data-t="hat_spawn">Colocar na cabeça</button></div>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="hat_pos">Posição (cm)</div>
+            <div class="hatpads" id="hatPads">
+              <div class="hpad" data-a="x" data-b="z"><b data-t="hp_front">Lado e altura (X · Z)</b><div class="hp"><i></i></div></div>
+              <div class="hpad" data-a="y" data-b="z"><b data-t="hp_side">Frente e altura (Y · Z)</b><div class="hp"><i></i></div></div>
+              <div class="hpad" data-a="x" data-b="y"><b data-t="hp_top">Visto de cima (X · Y)</b><div class="hp"><i></i></div></div>
+            </div>
+            <p class="hint" data-t="hp_hint">Arraste o ponto em qualquer plano. Shift = fino. Clique duplo volta ao centro.</p>
+            <div class="lbl" data-t="hat_x">hat_x</div>
+            <div class="slider"><input type="range" id="hatX" min="-300" max="300" value="0" step="1"><input type="number" class="hatnum" id="hatXN" value="0" step="any"></div>
+            <div class="lbl" data-t="hat_y">hat_y</div>
+            <div class="slider"><input type="range" id="hatY" min="-300" max="300" value="0" step="1"><input type="number" class="hatnum" id="hatYN" value="0" step="any"></div>
+            <div class="lbl" data-t="hat_z">hat_z</div>
+            <div class="slider"><input type="range" id="hatZ" min="-300" max="300" value="0" step="1"><input type="number" class="hatnum" id="hatZN" value="0" step="any"></div>
+            <div class="lbl" data-t="hat_rot">Ângulo (graus)</div>
+            <div class="lbl" data-t="hat_rx">hat_rx</div>
+            <div class="slider"><input type="range" id="hatRX" min="-180" max="180" value="0" step="1"><input type="number" class="hatnum" id="hatRXN" value="0" step="any"></div>
+            <div class="lbl" data-t="hat_ry">hat_ry</div>
+            <div class="slider"><input type="range" id="hatRY" min="-180" max="180" value="0" step="1"><input type="number" class="hatnum" id="hatRYN" value="0" step="any"></div>
+            <div class="lbl" data-t="hat_rz">hat_rz</div>
+            <div class="slider"><input type="range" id="hatRZ" min="-180" max="180" value="0" step="1"><input type="number" class="hatnum" id="hatRZN" value="0" step="any"></div>
+            <div class="row gap tight">
+              <div class="seg mini" id="hatStep"><button data-s="1" class="active">1</button><button data-s="0.1">0.1</button></div>
+              <span class="grow"></span><button class="btn ghost sm" id="hatReset" data-t="hat_reset">Zerar</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl" data-t="hat_saved">Posições salvas</div>
+            <div class="row gap tight"><div class="field grow"><input type="text" id="hatName" spellcheck="false" data-ph="ph_hat_name" placeholder="Nome (ex: marcela chapéu de lado)"></div><button class="btn primary sm" id="hatSave" data-t="save">Salvar</button></div>
+            <div id="hatList" class="items"></div>
+            <div class="row gap tight"><span class="grow"></span><button class="btn ghost sm" id="hatCopy" data-t="hat_copy">Copiar números</button></div>
+            <p class="hint" data-t="hat_hint">As posições ficam no arquivo hat_presets.json do recurso. O ajuste aqui é só visual: para fixar no outfit, o chapéu é refeito no Blender.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="grip" id="grip"></div>
+  </div>
+
+  <!-- Guia de tecidos (aba lateral) / Fabric guide (side drawer) -->
+  <aside class="fab g-surface" id="fab" hidden>
+    <div class="fab-head">
+      <svg viewBox="0 0 24 24"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M15 5v5h5"/><path d="M4 13c3-2 5 2 8 0s5 2 8 0"/></svg>
+      <b data-t="fab_title">Guia de tecidos</b><span class="fab-count" id="fabCount"></span>
+      <button class="ibtn sm danger" id="fabClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <nav class="fab-tabs" id="fabTabs">
+      <button data-ft="tec" class="on" data-t="fab_tec">Tecidos</button>
+      <button data-ft="est" data-t="fab_est">Estampas</button>
+      <button data-ft="jogo" data-t="fab_game">Do jogo</button>
+      <button data-ft="combo" data-t="fab_combo">Combinações</button>
+      <button data-ft="guia" data-t="fab_guide">Guia</button>
+    </nav>
+    <div class="fab-piece">
+      <span class="lbl" data-t="fab_piece">Peça</span>
+      <select id="fabPiece"></select>
+    </div>
+    <div class="search" id="fabSearchRow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input type="text" id="fabSearch" data-ph="ph_fab" placeholder="Buscar tecido, estampa ou código..."></div>
+    <div class="fab-chips" id="fabKinds" hidden></div>
+    <div class="fab-body" id="fabBody"></div>
+    <div class="fab-foot">
+      <label class="check"><input type="checkbox" id="fabLive" checked><span data-t="fab_apply_live">Aplicar direto na peça</span></label>
+      <label class="check" id="fabKeepRow" hidden><input type="checkbox" id="fabKeepPal"><span data-t="fab_keep_pal">Manter a cor da paleta na estampa</span></label>
+    </div>
+  </aside>
+
+  <!-- Bottom dock (quick actions) -->
+      
+      <nav class="dock" id="dock" hidden>
+        <button class="ibtn" id="qCam" data-tip="tip_cam"><svg viewBox="0 0 24 24"><path d="M5 7h1a2 2 0 0 0 2-2 1 1 0 0 1 1-1h6a1 1 0 0 1 1 1 2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2"/><circle cx="12" cy="13" r="3"/></svg></button>
+        <button class="ibtn" id="qArms" data-tip="tip_arms"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M4 9.5c2.5-1 5-1.5 8-1.5s5.5.5 8 1.5"/><path d="M9.5 8.5l.5 6.5-1 6M14.5 8.5l-.5 6.5 1 6"/></svg></button>
+        <button class="ibtn" id="qUndress" data-tip="tip_undress"><svg viewBox="0 0 24 24"><path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-1 1.5-2.2 2-4 2s-3-.5-4-2z"/><path d="M4 20L20 4"/></svg></button>
+        <button class="ibtn" id="qClean" data-tip="tip_clean"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></button>
+        <span class="sep"></span>
+        <button class="ibtn" id="qRescue" data-tip="tip_rescue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></button>
+<button class="ibtn" id="qUndo" data-tip="tip_undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="ibtn" id="qRedo" data-tip="tip_redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="ibtn" id="qRestore" data-tip="tip_empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3" stroke-dasharray="3 2.2"/><path d="M6 21v-5a6 6 0 0 1 12 0v5" stroke-dasharray="3 2.2"/></svg></button>
+        <span class="sep"></span>
+        <button class="ibtn" id="qWalk" data-tip="tip_walk"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-4 1-5 3 3v6M10 12l-2-3 4-2 3 3 3 1"/></svg></button>
+        <button class="ibtn" id="qMannequin" data-tip="tip_mannequin"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.2"/><path d="M8 21l1-7H7l2-6h6l2 6h-2l1 7"/><path d="M4 21h16"/></svg></button>
+        <button class="ibtn" id="qNotes" data-tip="tip_notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg></button>
+        <button class="ibtn" id="qShot" data-tip="tip_shot"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/></svg></button>
+      </nav>
+
+  <!-- Hints + zoom rail -->
+  <div class="rail" id="rail" hidden>
+    <div class="tip"><span data-t="hint_wheel">Com a roda do mouse, você muda o zoom</span><i><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></i></div>
+    <div class="tip"><span data-t="hint_drag">Arrastando o mouse fora da janela, você gira a câmera</span><i><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></i></div>
+    <div class="zoom">
+      <button id="zoomIn">+</button>
+      <div class="ticks" id="zoomTicks"></div>
+      <button class="minus" id="zoomOut">−</button>
+    </div>
+  </div>
+
+  <!-- Autocomplete dropdown (shared) -->
+  <div class="ac" id="ac" hidden><div class="vlist" id="acList"></div></div>
+
+  <!-- Camera panel -->
+  <div class="campanel g-surface" id="camPanel" hidden>
+    <header class="cp-head" id="camHead">
+      <strong data-t="camera">Câmera</strong>
+      <button class="ibtn sm" id="camClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="cp-presets pills" id="camPresets"></div>
+    <div class="cp-row"><span data-t="cam_height">Altura</span><input type="range" id="camH" min="-110" max="90" value="5"><em id="camHVal"></em></div>
+    <div class="cp-row"><span data-t="cam_dist">Distância</span><input type="range" id="camD" min="30" max="500" value="270"><em id="camDVal"></em></div>
+    <div class="cp-row"><span data-t="cam_rot">Rotação</span><input type="range" id="camR" min="-180" max="180" value="0"><em id="camRVal"></em></div>
+    <div class="cp-row"><span>FOV</span><input type="range" id="fov" min="12" max="110" value="45"><em id="fovVal"></em></div>
+    <div class="row between">
+      <label class="check"><input type="checkbox" id="camFree"><span data-t="free_cam">Girar com as setas</span></label>
+      <label class="check"><input type="checkbox" id="camFast"><span data-t="fast_cam">Rápida</span></label>
+    </div>
+    <div class="keys" id="camKeys"></div>
+  </div>
+
+  <!-- Anotações / Notes -->
+  <div class="notes g-surface" id="notes" hidden>
+    <header class="cp-head" id="notesHead"><strong data-t="notes_t">Anotações</strong>
+      <div class="row gap tight"><button class="ibtn sm" id="notesCopy" data-tip="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="ibtn sm" id="notesClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+    <textarea id="notesTxt" spellcheck="false" data-ph="ph_notes" placeholder="Ideias, peças, cores, códigos..."></textarea>
+    <small class="hint" id="notesInfo" data-t="notes_hint">Fica salvo neste computador.</small>
+  </div>
+
+  <!-- Walk / hidden banners -->
+  <div class="banner" id="walkBanner" hidden><span data-t="walk_banner">Pressione ENTER para voltar ao editor</span></div>
+  <div class="banner" id="hiddenBanner" hidden><span data-t="hidden_banner">Interface oculta · pressione H ou clique para mostrar</span></div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="data/gamedata.js"></script>
+  <script src="data/animdata.js"></script>
+  <script src="data/facedata.js"></script>
+  <script src="data/decaldata.js"></script>
+  <script src="data/codexnames.js"></script>
+  <script src="data/tecidos.js"></script>
+  <script src="data/tecidos_jogo.js"></script>
+  <script src="data/pedtex.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+<script src="garden-brand.js"></script></body>
+</html>

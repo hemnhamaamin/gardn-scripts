@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+<meta charset="utf-8">
+<title>Garden-Jogos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- mesa de jogo: a mesa é a de verdade, no jogo. Aqui só o que acompanha ela. -->
+  <div id="game" hidden>
+    <div class="vign"></div>
+    <header class="gbar">
+      <div class="gtitle">
+        <span class="stk" id="gIcon"></span>
+        <div><small id="gKick"></small><b id="gName"></b></div>
+      </div>
+      <div class="ginfo" id="gInfo"></div>
+    </header>
+    <div class="gtools">
+      <span class="camname" id="camName"></span>
+      <button class="tbtn" id="bAdj" title="Ajustar assento" hidden></button>
+      <button class="tbtn" id="bCam" title="Câmera"></button>
+      <button class="tbtn" id="bRules" title="Regras"></button>
+      <button class="tbtn lang" id="bLang">PT</button>
+      <button class="btn o" id="bLeave"></button>
+    </div>
+
+    <!-- presos na mesa (o jogo manda a posição na tela) -->
+    <div class="anch up" id="plate"></div>
+    <div id="seats"></div>
+    <div class="anch up" id="dealerTag" hidden></div>
+    <div id="fly"></div>
+
+    <aside class="feed" id="feed"></aside>
+    <footer class="dock" id="dock"></footer>
+    <div class="hint" id="hint"></div>
+    <div class="adj" id="adj" hidden></div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="watching" id="watching" hidden></div>
+  </div>
+
+  <!-- sentar -->
+  <div id="join" class="modal" hidden><div class="card-panel" id="joinBox"></div></div>
+  <!-- regras -->
+  <div id="rules" class="modal" hidden><div class="card-panel rules" id="rulesBox"></div></div>
+  <!-- staff -->
+  <div id="adm" class="modal" hidden><div class="panel" id="admBox"></div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

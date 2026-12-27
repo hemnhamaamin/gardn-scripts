@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<meta charset="UTF-8">
+<title>Garden Fauna</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ====================== ORNAMENTOS (SVG) ====================== -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8cf8a"/><stop offset=".45" stop-color="#b48a3c"/><stop offset=".7" stop-color="#d9b968"/><stop offset="1" stop-color="#8a6526"/>
+    </linearGradient>
+    <!-- canto rococó: volutas em C, folhas de acanto e pérolas -->
+    <symbol id="orn-corner" viewBox="0 0 140 140">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M4 4 H118" stroke-width="1.6"/><path d="M4 4 V118" stroke-width="1.6"/>
+        <path d="M10 10 H96" stroke-width=".8"/><path d="M10 10 V96" stroke-width=".8"/>
+        <path d="M14 14 C40 14 58 20 64 36 C70 52 58 64 46 58 C36 53 40 40 50 42 C56 43 56 50 51 51" stroke-width="1.5"/>
+        <path d="M14 14 C14 40 20 58 36 64 C52 70 64 58 58 46 C53 36 40 40 42 50 C43 56 50 56 51 51" stroke-width="1.5"/>
+        <path d="M64 36 C80 30 96 34 108 26 C116 21 120 13 128 12" stroke-width="1.1"/>
+        <path d="M36 64 C30 80 34 96 26 108 C21 116 13 120 12 128" stroke-width="1.1"/>
+        <path d="M82 31 C86 22 96 20 100 26 C96 26 92 29 90 33" stroke-width="1"/>
+        <path d="M31 82 C22 86 20 96 26 100 C26 96 29 92 33 90" stroke-width="1"/>
+        <path d="M100 26 C106 30 112 30 116 26" stroke-width=".9"/>
+        <path d="M26 100 C30 106 30 112 26 116" stroke-width=".9"/>
+        <path d="M58 46 C66 52 74 52 80 46 C76 44 70 44 66 47" stroke-width=".9"/>
+        <path d="M46 58 C52 66 52 74 46 80 C44 76 44 70 47 66" stroke-width=".9"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="22" cy="22" r="3.2"/><circle cx="51" cy="51" r="2"/>
+        <circle cx="128" cy="12" r="2"/><circle cx="12" cy="128" r="2"/>
+        <circle cx="118" cy="4" r="1.6"/><circle cx="4" cy="118" r="1.6"/>
+        <path d="M70 18 C74 12 80 12 82 16 C78 16 74 18 70 18Z"/><path d="M18 70 C12 74 12 80 16 82 C16 78 18 74 18 70Z"/>
+      </g>
+    </symbol>
+    <!-- divisor com volutas -->
+    <symbol id="orn-divider" viewBox="0 0 320 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M6 12 H118" stroke-width="1"/><path d="M202 12 H314" stroke-width="1"/>
+        <path d="M118 12 C128 2 140 2 146 8 C150 12 146 18 141 16 C137 14 139 9 143 10" stroke-width="1.3"/>
+        <path d="M202 12 C192 2 180 2 174 8 C170 12 174 18 179 16 C183 14 181 9 177 10" stroke-width="1.3"/>
+        <path d="M146 8 C152 14 168 14 174 8" stroke-width="1"/>
+      </g>
+      <g fill="currentColor"><path d="M160 4 L164 12 L160 20 L156 12Z"/><circle cx="6" cy="12" r="1.8"/><circle cx="314" cy="12" r="1.8"/></g>
+    </symbol>
+    <!-- cartucho do topo da página -->
+    <symbol id="orn-crest" viewBox="0 0 200 40">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.2">
+        <path d="M20 30 C40 30 54 22 62 12 C68 4 80 4 84 12 C86 18 80 22 76 18"/>
+        <path d="M180 30 C160 30 146 22 138 12 C132 4 120 4 116 12 C114 18 120 22 124 18"/>
+        <path d="M84 12 C92 22 108 22 116 12" stroke-width="1"/>
+        <path d="M2 30 H40 M160 30 H198" stroke-width=".8"/>
+      </g>
+      <g fill="currentColor"><circle cx="100" cy="10" r="3"/><path d="M100 18 l4 6 -4 6 -4 -6z"/></g>
+    </symbol>
+    <!-- ícones da barra -->
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="6" cy="10" rx="2.2" ry="3"/><ellipse cx="10" cy="6" rx="2.2" ry="3"/><ellipse cx="14.5" cy="6" rx="2.2" ry="3"/><ellipse cx="18.5" cy="10" rx="2.2" ry="3"/><path d="M12 11c3 0 6 4 6 7 0 2-2 3-3.5 2.5S13 19 12 19s-1 1-2.5 1.5S6 20 6 18c0-3 3-7 6-7z"/></g></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0zM17 12l4-3v6z"/><circle cx="7.5" cy="11" r=".9" fill="currentColor"/></g></symbol>
+    <symbol id="i-horse" viewBox="0 0 24 24"><path d="M6 21v-5c0-3 1-5 3-6l-1-4 3 2c1-1 3-2 5-1l3 4-2 2-2-1v3l2 6M9 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zm0 0 9-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 15 7 21l5-2 5 2-1.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h9l3 3v4l-2 2 2 2v7H6l1-3-1-3 1-3-1-3 1-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v4M8 21h8M9 18h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-bino" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10 14h4M4 12l2-7h3l1 8M20 12l-2-7h-3l-1 8"/></g></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- ====================== HUD (fora do livro) ====================== -->
+<div id="hud">
+  <div id="toasts"></div>
+  <div id="xpfloat"></div>
+
+  <div id="bubble" class="bubble hidden">
+    <div class="b-head"><img class="b-img" alt=""><span class="b-title"></span></div>
+    <div class="b-keys"></div>
+    <i class="b-tail"></i>
+  </div>
+
+  <div id="progress" class="hidden">
+    <div class="pr-top"><span id="pr-label"></span><small data-i18n="cancel_x"></small></div>
+    <div class="pr-track"><i id="pr-bar"></i></div>
+  </div>
+
+  <div id="study" class="hidden">
+    <div class="reticle"><i></i><i></i><i></i><i></i><span class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46"/></svg></span></div>
+    <div class="st-card">
+      <span class="st-ico"><svg><use href="#i-bino"/></svg></span>
+      <div class="st-txt"><b id="st-name"></b><small id="st-sub"></small></div>
+      <div class="st-stars" id="st-stars"></div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+
+  <div id="levelup" class="hidden">
+    <div class="lv-sq"><span id="lv-num">2</span></div>
+    <div class="lv-txt"><small data-i18n="level_up"></small><b id="lv-title"></b><div id="lv-rewards"></div></div>
+  </div>
+
+  <div id="discovery" class="hidden">
+    <span class="dc-kicker" data-i18n="new_species"></span>
+    <div class="dc-frame"><img id="dc-img" alt=""></div>
+    <b id="dc-name"></b><i id="dc-latin"></i>
+    <div id="dc-stamp"></div>
+    <div class="dc-gain" id="dc-gain"></div>
+  </div>
+
+  <div id="sealpop" class="hidden"><div id="sp-seal"></div><b id="sp-name"></b><small id="sp-sub"></small></div>
+</div>
+
+<!-- ====================== LIVRO ====================== -->
+<div id="book-wrap" class="hidden">
+  <div class="backdrop"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1 data-i18n="book_title">BESTIÁRIO</h1>
+      <span class="sticker"><img src="img/g-white.png" alt=""></span>
+    </div>
+    <p class="lead" data-i18n="book_lead"></p>
+    <div class="top-r">
+      <div class="lang" id="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+      <div class="pill lvl"><span class="sq" id="tb-level">1</span><span id="tb-title"></span></div>
+      <div class="pill pts"><b id="tb-points">0</b><span data-i18n="points"></span></div>
+      <button class="pill close" id="close"><i>✕</i><span data-i18n="close"></span></button>
+    </div>
+  </header>
+
+  <div class="book" id="book">
+    <div class="cover"></div>
+    <section class="page left">
+      <svg class="orn tl"><use href="#orn-corner"/></svg><svg class="orn bl"><use href="#orn-corner"/></svg>
+      <div class="page-inner" id="pg-left"></div>
+      <span class="folio" id="folio-l"></span>
+    </section>
+    <div class="spine"></div>
+    <section class="page right">
+      <svg class="orn tr"><use href="#orn-corner"/></svg><svg class="orn br"><use href="#orn-corner"/></svg>
+      <div class="page-inner" id="pg-right"></div>
+      <span class="folio" id="folio-r"></span>
+    </section>
+  </div>
+
+  <nav class="dock" id="dock"></nav>
+</div>
+
+<!-- ====================== PÁGINA RASGADA ====================== -->
+<div id="hint-wrap" class="hidden">
+  <div class="backdrop"></div>
+  <div class="torn">
+    <span class="tape t1"></span><span class="tape t2"></span>
+    <div class="torn-inner">
+      <small data-i18n="torn_kicker"></small>
+      <div class="torn-sil"><img id="hint-img" alt=""></div>
+      <p id="hint-text"></p>
+      <span class="torn-sign">— J. W.</span>
+    </div>
+    <button class="g-btn cyan" id="hint-close" data-i18n="hint_paste"></button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="sketches.js"></script>
+<script src="garden-brand.js"></script></body>
+</html>

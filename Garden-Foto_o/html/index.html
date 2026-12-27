@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Garden Foto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root" class="root" hidden>
+    <!-- área da foto / photo area -->
+    <div id="vp" class="vp">
+      <div class="fx tint" id="fxTint"></div>
+      <div class="fx wash" id="fxWash"></div>
+      <div class="fx dark" id="fxDark"></div>
+      <div class="fx leak" id="fxLeak"></div>
+      <div class="fx vig" id="fxVig"></div>
+      <canvas class="fx grain" id="fxGrain" width="320" height="180"></canvas>
+      <div class="frame" id="frame"></div>
+      <div class="cap" id="cap"></div>
+      <div class="stamp" id="stamp"></div>
+      <svg class="guides chrome" id="guides" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div class="level chrome" id="level"><i></i><b></b></div>
+      <div class="focus chrome" id="focusRing"><span></span></div>
+      <div class="corners chrome"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="bars"><i class="bt"></i><i class="bb"></i><i class="bl"></i><i class="br"></i></div>
+
+    <!-- interface / chrome -->
+    <div class="badge chrome" id="badge"></div>
+    <div class="info chrome" id="info"></div>
+    <div class="keys chrome" id="keys"></div>
+    <div class="warn" id="warn" hidden></div>
+    <aside class="dock" id="dock"></aside>
+    <div class="count" id="count" hidden></div>
+    <div class="flash" id="flash"></div>
+    <div class="thumbfly" id="thumbfly" hidden></div>
+    <div class="viewer" id="viewer" hidden></div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

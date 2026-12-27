@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="UTF-8">
+  <title>Garden Ilegal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="panel" class="panel" hidden></div>
+  <div id="reader" class="reader" hidden></div>
+  <div id="mg" class="mg" hidden></div>
+  <div id="spy" class="spy" hidden><div class="spy-ring"></div><div class="spy-cross"><i></i><i></i></div><div class="spy-obs" id="spy-o" hidden></div><div class="spy-card"><div class="spy-row"><b id="spy-t"></b><span id="spy-d"></span></div><div id="spy-job"><div class="spy-bar"><i id="spy-p"></i></div><div class="spy-bar warn"><i id="spy-n"></i></div></div><div class="spy-bar read"><i id="spy-r"></i></div><small id="spy-i"></small></div></div>
+  <div id="job" class="job" hidden></div>
+  <div id="loot" class="loot" hidden></div>
+  <div id="hint" class="hint" hidden><kbd id="hint-k">ALT</kbd><b id="hint-t"></b></div>
+  <div id="aimhud" class="aimhud" hidden><div class="ah-cross"><i></i><i></i><i></i><i></i><b></b></div><div class="ah-card"><div class="ah-top"><span class="ah-mode">✦</span><b class="ah-title"></b></div><div class="ah-target"></div><div class="ah-info"></div><div class="ah-keys"></div></div></div>
+  <div class="toasts" id="toasts"></div>
+  <script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+  <script src="garden-sfx.js"></script><script src="app.js"></script>
+  <script src="nui://Garden-UI/html/garden-3d.js"></script>
+</body>
+</html>

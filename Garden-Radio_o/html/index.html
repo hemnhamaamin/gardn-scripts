@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="UTF-8">
+  <title>Garden Radio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="panel" class="panel" hidden></div>
+  <!-- telefone: painel pequeno no canto inferior direito, arrastável pela barra do título -->
+  <div id="phone" class="phonep" data-drag-panel="gardenphone" hidden></div>
+  <div id="repair" class="repair" hidden></div>
+  <!-- rádio de mesa: tela vintage (arrastável) e botãozinho no canto -->
+  <div id="radiop" class="radiop" data-drag-panel="gardenradio" hidden></div>
+  <div id="radiochip" class="rchip" hidden></div>
+  <div id="livehud" class="livehud" hidden></div>
+  <div id="onair" class="onair" hidden></div>
+  <div id="callhud" class="callhud" hidden></div>
+  <div id="hint" class="hint" hidden><kbd id="hint-k">ALT</kbd><b id="hint-t"></b></div>
+  <div id="aimhud" class="aimhud" hidden><div class="ah-cross"><i></i><i></i><i></i><i></i><b></b></div><div class="ah-card"><div class="ah-top"><span class="ah-mode"></span><b class="ah-title"></b></div><div class="ah-target"></div><div class="ah-info"></div><div class="ah-keys"></div></div></div>
+  <div class="toasts" id="toasts"></div>
+  <script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+  <script src="discoteca.js"></script>
+  <script src="app.js"></script>
+  <script src="radio-vintage.js"></script>
+</body>
+</html>

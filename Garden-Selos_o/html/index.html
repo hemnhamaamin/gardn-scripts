@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+<meta charset="UTF-8">
+<title>Garden Selos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M5 3h14v2a1 1 0 0 0 0 2v2a1 1 0 0 0 0 2v2a1 1 0 0 0 0 2v2a1 1 0 0 0 0 2v2H5v-2a1 1 0 0 0 0-2v-2a1 1 0 0 0 0-2v-2a1 1 0 0 0 0-2V7a1 1 0 0 0 0-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15l2-3 2 2 2-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="8.5" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ====================== ÁLBUM (livrinho) ====================== -->
+<div id="album" class="hidden" data-drag-panel="selos-album">
+  <header class="head" data-drag>
+    <div class="brand">
+      <span class="sq"><svg><use href="#i-stamp"/></svg></span>
+      <div class="bt"><b data-i18n="title"></b><small data-i18n="subtitle"></small></div>
+    </div>
+    <div class="hr">
+      <span class="count"><b id="cnt">0</b>/<span id="cnt-t">32</span></span>
+      <div class="lang no-drag"><button class="ib" data-l="pt">PT</button><button class="ib" data-l="en">EN</button></div>
+      <button class="ib x no-drag" id="close" title=""><svg><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+  <div class="book">
+    <section class="page left"><div class="ph"><span class="pn">I</span><b class="pt"></b><small class="pp"></small></div><div class="grid"></div></section>
+    <div class="spine"></div>
+    <section class="page right"><div class="ph"><span class="pn">II</span><b class="pt"></b><small class="pp"></small></div><div class="grid"></div></section>
+  </div>
+  <footer class="foot">
+    <div class="legend"></div>
+    <p class="hint" id="hint"></p>
+  </footer>
+  <div class="tip hidden" id="tip"></div>
+</div>
+
+<!-- ====================== ESTOJO DE SELOS ====================== -->
+<div id="case" class="hidden" data-drag-panel="selos-case">
+  <header class="head" data-drag>
+    <div class="brand">
+      <span class="sq case-ico"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z M4 9.5h16 M4 14.5h16 M15 4v3.2a1.4 1.4 0 0 0 2.8 0V4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+      <div class="bt"><b data-i18n="case_title"></b><small data-i18n="case_sub"></small></div>
+    </div>
+    <div class="hr">
+      <span class="count"><b id="cs-n">0</b>/<span id="cs-cap">300</span></span>
+      <div class="lang no-drag"><button class="ib" data-l="pt">PT</button><button class="ib" data-l="en">EN</button></div>
+      <button class="ib x no-drag cs-close"><svg><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+  <div class="cs-bar"><i id="cs-fill"></i></div>
+  <div class="cs-book"><div class="cs-grid" id="cs-grid"></div></div>
+  <footer class="foot">
+    <p class="hint" id="cs-hint"></p>
+    <button class="btn primary" id="cs-putall"></button>
+  </footer>
+</div>
+
+<!-- ====================== ABRIR PACOTE ====================== -->
+<div id="reveal" class="hidden">
+  <div class="rv-back"></div>
+  <div class="rv-stage" data-drag-panel="selos-reveal" data-no-zoom>
+    <div class="pack" id="pack">
+      <div class="pk-body">
+        <div class="pk-flap"></div>
+        <div class="pk-label"><small data-i18n="pack_kicker"></small><b data-i18n="pack_title"></b></div>
+        <div class="pk-seal"><img src="img/garden-g.webp" alt=""></div>
+      </div>
+      <div class="pk-tear l"></div><div class="pk-tear r"></div>
+    </div>
+    <div class="reel hidden" id="reel"><div class="strip" id="strip"></div><i class="mark"></i></div>
+    <div class="win hidden" id="win">
+      <div class="rays"></div>
+      <div class="sparks" id="sparks"></div>
+      <div class="card"><img id="win-img" alt=""><i class="shine"></i></div>
+      <span class="chip" id="win-rar"></span>
+      <b class="wname" id="win-name"></b>
+      <small class="wsub" id="win-sub"></small>
+      <div class="acts">
+        <button class="btn primary" id="b-paste"></button>
+        <button class="btn" id="b-keep"></button>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+  </div>
+</div>
+
+<script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

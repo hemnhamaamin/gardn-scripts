@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+<meta charset="UTF-8">
+<title>Garden Moedas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 1.5"/><path d="M10 10.5c0-1 1-1.5 2-1.5s2 .5 2 1.3c0 1.7-4 1-4 2.7 0 .8 1 1.5 2 1.5s2-.5 2-1.5M12 7.8v1.2M12 15v1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ====================== ÁLBUM (livrinho) ====================== -->
+<div id="album" class="hidden" data-drag-panel="moedas-album">
+  <header class="head" data-drag>
+    <div class="brand">
+      <span class="sq"><svg><use href="#i-stamp"/></svg></span>
+      <div class="bt"><b data-i18n="title"></b><small data-i18n="subtitle"></small></div>
+    </div>
+    <div class="hr">
+      <span class="count"><b id="cnt">0</b>/<span id="cnt-t">24</span></span>
+      <div class="lang no-drag"><button class="ib" data-l="pt">PT</button><button class="ib" data-l="en">EN</button></div>
+      <button class="ib x no-drag" id="close" title=""><svg><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+  <div class="book">
+    <section class="page left"><div class="ph"><span class="pn">I</span><b class="pt"></b><small class="pp"></small></div><div class="grid"></div></section>
+    <div class="spine"></div>
+    <section class="page right"><div class="ph"><span class="pn">II</span><b class="pt"></b><small class="pp"></small></div><div class="grid"></div></section>
+  </div>
+  <footer class="foot">
+    <div class="legend"></div>
+    <p class="hint" id="hint"></p>
+  </footer>
+  <div class="tip hidden" id="tip"></div>
+</div>
+
+<!-- ====================== SAQUINHO DE MOEDAS ====================== -->
+<div id="case" class="hidden" data-drag-panel="moedas-case">
+  <header class="head" data-drag>
+    <div class="brand">
+      <span class="sq case-ico"><svg viewBox="0 0 24 24"><path d="M9 6c-1-1.5-1-2.5 0-3h6c1 .5 1 1.5 0 3M8.5 6.5h7M9 7c-3 2-5 5.5-5 9 0 3 2.5 5 8 5s8-2 8-5c0-3.5-2-7-5-9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+      <div class="bt"><b data-i18n="case_title"></b><small data-i18n="case_sub"></small></div>
+    </div>
+    <div class="hr">
+      <span class="count"><b id="cs-n">0</b>/<span id="cs-cap">300</span></span>
+      <div class="lang no-drag"><button class="ib" data-l="pt">PT</button><button class="ib" data-l="en">EN</button></div>
+      <button class="ib x no-drag cs-close"><svg><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+  <div class="cs-bar"><i id="cs-fill"></i></div>
+  <div class="cs-book"><div class="cs-grid" id="cs-grid"></div></div>
+  <footer class="foot">
+    <p class="hint" id="cs-hint"></p>
+    <button class="btn primary" id="cs-putall"></button>
+  </footer>
+</div>
+
+<!-- ====================== RECADO SECRETO (quem passa) ====================== -->
+<div id="secret" class="hidden" data-drag-panel="moedas-secret">
+  <header class="head" data-drag>
+    <div class="brand"><span class="sq"><svg><use href="#i-stamp"/></svg></span><div class="bt"><b data-i18n="sec_title"></b><small data-i18n="sec_sub"></small></div></div>
+    <div class="hr"><button class="ib x no-drag sec-close"><svg><use href="#i-x"/></svg></button></div>
+  </header>
+  <div class="sec-body">
+    <div class="sec-coin"><img id="sec-img" alt=""></div>
+    <label class="sec-lbl" data-i18n="sec_whisper"></label>
+    <textarea id="sec-text" rows="3"></textarea>
+    <p class="hint" data-i18n="sec_hint"></p>
+  </div>
+  <footer class="foot"><button class="btn" id="sec-album"></button><button class="btn primary" id="sec-send"></button></footer>
+</div>
+
+<!-- ====================== RECADO SECRETO (quem recebe) ====================== -->
+<div id="sgot" class="hidden"><div class="sg-coin"><img id="sg-img" alt=""></div><div class="sg-txt"><small data-i18n="sg_kicker"></small><b id="sg-word"></b><p id="sg-text"></p></div></div>
+
+<!-- ====================== ABRIR LOTE ====================== -->
+<div id="reveal" class="hidden">
+  <div class="rv-back"></div>
+  <div class="rv-stage" data-drag-panel="moedas-reveal" data-no-zoom>
+    <div class="pack" id="pack">
+      <div class="pk-body">
+        <div class="pk-flap"></div>
+        <div class="pk-label"><small data-i18n="pack_kicker"></small><b data-i18n="pack_title"></b></div>
+        <div class="pk-seal"><img src="img/garden-g.webp" alt=""></div>
+      </div>
+      <div class="pk-tear l"></div><div class="pk-tear r"></div>
+    </div>
+    <div class="reel hidden" id="reel"><div class="strip" id="strip"></div><i class="mark"></i></div>
+    <div class="win hidden" id="win">
+      <div class="rays"></div>
+      <div class="sparks" id="sparks"></div>
+      <div class="card"><img id="win-img" alt=""><i class="shine"></i></div>
+      <span class="chip" id="win-rar"></span>
+      <b class="wname" id="win-name"></b>
+      <small class="wsub" id="win-sub"></small>
+      <div class="acts">
+        <button class="btn primary" id="b-paste"></button>
+        <button class="btn" id="b-keep"></button>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+  </div>
+</div>
+
+<script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

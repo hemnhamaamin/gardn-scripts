@@ -1,0 +1,2 @@
+Ponha aqui os áudios de narração dos ecos (.ogg ou .mp3) e escreva o nome em Config.Echo.Audios.
+Put the echo narration audio files here (.ogg or .mp3) and list them in Config.Echo.Audios.

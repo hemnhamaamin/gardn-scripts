@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="UTF-8">
+  <title>Garden Poses</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- painel (Animar / Sentar / Favoritos / Admin) - arrastável pela barra do título -->
+  <div id="panel" class="panel" data-drag-panel="gardenposes" hidden></div>
+
+  <!-- roda rápida -->
+  <div id="wheel" class="wheel" hidden></div>
+
+  <!-- dica de tecla (parar / levantar) -->
+  <div id="hint" class="hint" hidden><kbd id="hint-k">X</kbd><b id="hint-t"></b></div>
+
+  <!-- mira do fantasma -->
+  <div id="aimhud" class="aimhud" hidden><div class="ah-cross"><i></i><i></i><i></i><i></i><b></b></div><div class="ah-card"><div class="ah-top"><span class="ah-mode"><svg viewBox="0 0 24 24"><path d="M6 21v-6M18 21v-6M5 15h14l-1-5H6zM8 10V4h8v6"/></svg></span><b class="ah-title"></b><span class="ah-far"></span></div><div class="ah-target"></div><div class="ah-info"></div><div class="ah-keys"></div></div></div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

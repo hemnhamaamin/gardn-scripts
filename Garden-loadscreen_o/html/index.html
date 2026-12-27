@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Garden Studios</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bg">
+    <video id="video" muted loop playsinline preload="auto"></video>
+    <div class="shade"></div>
+    <canvas id="topo"></canvas>
+    <div class="scan"></div>
+    <div class="roll"></div>
+    <div class="rays"></div>
+    </div>
+
+  <main id="stage">
+    <!-- linha do tempo + carretéis -->
+    <div id="timeline">
+      <div class="ticks"></div>
+      <span class="node"></span>
+    </div>
+
+    <!-- fotos puxadas pela linha -->
+    <div id="photos"></div>
+
+    <!-- bloco da direita -->
+    <section id="info">
+      <div id="logo">
+        <div class="caps" id="lcaps"></div>
+        <div class="row"><span class="since" id="lsince"></span><span class="script" id="lscript"></span><span class="yr" id="year"></span></div>
+      </div>
+      <p id="tag"></p>
+      <p id="about"></p>
+    </section>
+  </main>
+
+  <footer>
+    <div id="load"><div class="track"><img id="knife" src="img/garden-g.webp" alt=""><div class="bar"><i id="bar"></i></div></div><span id="loadtxt"></span></div>
+    <div id="side">
+      <div id="vol" title="Volume">
+        <input id="volr" type="range" min="0" max="100" step="1" aria-label="Volume">
+        <a id="volb"></a>
+      </div>
+      <nav id="links"></nav>
+    </div>
+  </footer>
+
+  <canvas id="grain"></canvas>
+  <button id="close" title="ESC">✕</button>
+  <audio id="audio" preload="auto" loop></audio>
+
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

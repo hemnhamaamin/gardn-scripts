@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="UTF-8">
+  <title>Garden Menu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <div class="bg"></div>
+    <header class="top">
+      <div class="brand"><span class="sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg></span><div><h1 id="sname"></h1><p id="stag"></p></div></div>
+      <div class="chips" id="chips"></div>
+    </header>
+    <nav class="side" id="side"></nav>
+    <main class="stage" id="stage"></main>
+    <footer class="foot" id="foot"></footer>
+  </div>
+  <div id="toasts" class="toasts"></div>
+  <script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

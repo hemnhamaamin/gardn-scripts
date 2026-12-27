@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script><meta charset="utf-8"><title>Garden Peds</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div id="app" hidden>
+    <div class="panel">
+      <header>
+        <span class="stk"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+        <div class="ttl"><small>Garden · Staff</small><h1 data-t="title">Peds</h1></div>
+        <nav id="tabs"><button data-tab="active" class="on" data-t="tActive">Ativos</button><button data-tab="new" data-t="tNew">Novo ped</button><button data-tab="hist" data-t="tHist">Histórico</button><button data-tab="logs" data-t="tLogs">Registro</button></nav>
+        <button class="btn o sm" id="bLang">PT</button>
+        <button class="btn g sm" id="bX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <section id="pActive" class="pg">
+        <div class="stats">
+          <div><b id="sAct">0</b><span data-t="sAct">peds ativos</span></div>
+          <div><b id="sWarn">0</b><span data-t="sWarn">vencem em breve</span></div>
+          <div><b id="sPerm">0</b><span data-t="sPerm">permanentes</span></div>
+          <input class="inp" id="q" data-ph="search" placeholder="Buscar nome, ped ou citizenid">
+        </div>
+        <div class="list" id="actList"></div>
+      </section>
+      <section id="pNew" class="pg" hidden>
+        <div class="form">
+          <label class="f"><span data-t="who">Personagem</span><select class="inp" id="nWho"></select></label>
+          <label class="f"><span data-t="orCid">ou citizenid (personagem fora da cidade)</span><input class="inp" id="nCid" placeholder="ABC12345"></label>
+          <label class="f"><span data-t="model">Modelo do ped</span><input class="inp" id="nModel" list="pedList" placeholder="nome_do_ped"><datalist id="pedList"></datalist></label>
+          <label class="f"><span data-t="outfit">Outfit</span><input class="inp" id="nOutfit" type="number" min="0" value="0"></label>
+          <div class="f full"><span class="lbl" data-t="time">Tempo</span><div class="chips" id="nDays"></div>
+            <div class="row" style="margin-top:.4rem"><input class="inp" id="nCustom" type="number" min="1" style="width:8rem" placeholder="dias"><span class="muted" data-t="custom">outro prazo (dias)</span></div></div>
+          <label class="f full"><span data-t="note">Anotação (venda, valor, combinado)</span><input class="inp" id="nNote" maxlength="250"></label>
+          <div class="full row end"><span class="muted" id="nSum"></span><button class="btn w" id="bGrant" data-t="grant">Colocar ped</button></div>
+        </div>
+      </section>
+      <section id="pHist" class="pg" hidden><div class="list" id="histList"></div></section>
+      <section id="pLogs" class="pg" hidden><div class="list" id="logList"></div></section>
+    </div>
+  </div>
+  <div id="toast" hidden></div>
+  <script src="garden-scroll.js"></script><script src="app.js"></script>
+</body>
+</html>

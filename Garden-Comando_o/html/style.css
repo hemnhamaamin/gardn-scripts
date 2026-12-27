@@ -1,0 +1,19 @@
+@font-face { font-family: 'Oswald'; src: url('fonts/oswald.woff') format('woff'); font-weight: 200 700; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter.woff') format('woff'); font-weight: 100 900; }
+:root { --panel: rgba(27, 28, 30, .94); --tile: #2a2c30; --line: rgba(255, 255, 255, .10); --soft: #c9cdd2; --muted: #8d9299; --accent: #2bb5d8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; overflow: hidden; font-family: 'Inter', sans-serif; user-select: none; }
+#box[hidden] { display: none !important; }
+#box { position: absolute; left: 1.4vw; bottom: 26vh; width: 340px; display: flex; flex-direction: column; gap: 4px; animation: in .12s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.row { display: flex; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; height: 34px; }
+
+#inp { flex: 1; background: none; border: 0; outline: 0; color: var(--accent); font-size: 13px; font-family: 'Inter', sans-serif; }
+#inp::placeholder { color: var(--muted); }
+#sug { display: flex; flex-direction: column; gap: 2px; }
+.s { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--soft); display: flex; gap: 8px; }
+.s b { font-family: 'Oswald', sans-serif; font-weight: 500; color: var(--accent); letter-spacing: .3px; }
+.s span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s.on { background: var(--accent); }
+.s.on b, .s.on span { color: #1b1c1f; }
+

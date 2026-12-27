@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+<script id="garden-img-fallback">document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.src&&t.src.indexOf("rsg-inventory/html/images/")>-1&&!t.dataset.gv){t.dataset.gv=1;t.src=t.src.replace("rsg-inventory/html/images/","vorp_inventory/html/img/items/");}},true);</script>
+  <meta charset="UTF-8">
+  <title>Garden Espetáculos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- mini painel (bilheteria, cartaz, bomboniere, Ponto) / mini panel -->
+  <section class="panel mini grid" id="mini" data-drag-panel hidden>
+    <header class="head">
+      <span class="sticker" id="m-ico"></span>
+      <div class="ht"><small id="m-kicker"></small><h1 id="m-title"></h1></div>
+      <div class="lang"><button data-lang="pt">PT</button><button data-lang="en">EN</button></div>
+      <button class="x" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="m-body scroll" id="m-body"></div>
+    <footer class="m-foot" id="m-foot"></footer>
+    <div class="printer" id="printer"></div>
+  </section>
+
+  <!-- ingresso / ticket -->
+  <section class="ticketwrap" id="ticket" hidden>
+    <div class="tstage" id="t-stage"></div>
+    <p class="t-hint" id="t-hint">ESC</p>
+  </section>
+
+  <!-- porta: ingresso sendo rasgado / door: ticket being torn -->
+  <section class="tearwrap" id="tear" hidden><div class="tstage" id="tear-stage"></div></section>
+
+  <!-- painel da staff / staff panel -->
+  <section class="panel admin grid" id="admin" data-drag-panel hidden>
+    <header class="head">
+      <span class="sticker"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>
+      <div class="ht"><small>Garden · STAFF</small><h1 id="a-title">Teatro e Cinema</h1></div>
+      <div class="lang"><button data-lang="pt">PT</button><button data-lang="en">EN</button></div>
+      <button class="x" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <nav class="tabs" id="a-tabs"></nav>
+    <div class="scroll a-body" id="a-body"></div>
+  </section>
+
+  <div class="chip" id="chip" hidden></div>
+  <div class="overlay" id="overlay" hidden></div>
+
+  <script src="garden-scroll.js"></script><script src="garden-drag.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

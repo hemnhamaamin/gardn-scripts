@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Garden Spawner</title>
+    <link rel="stylesheet" href="css/garden-ui.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body> <canvas id="gizmo"></canvas>
+    <aside class="g-surface" id="online" hidden>
+        <div class="oc-head"><i data-ic="globe"></i><b id="ocTitle">Catálogo online</b><span class="oc-count" id="ocCount">0</span><button class="ibtn sm danger" id="ocClose"><i data-ic="x"></i></button></div>
+        <div class="search"><i data-ic="search"></i><input type="text" id="ocSearch" placeholder="Buscar prop..."></div>
+        <div class="oc-chips" id="ocCats"></div>
+        <div class="oc-chips sub" id="ocSubs" hidden></div>
+        <div class="oc-grid" id="ocGrid"></div>
+    </aside>
+    <div class="boxsel" id="boxSel" hidden></div>
+    <div id="ui" hidden>
+        <div class="win g-surface" id="win">
+            <header class="win-head" id="winHead">
+                <div class="brandrow"> <img class="logo" src="img/logo.png" alt="Garden Studios"> <span class="brand-by">Garden Studios</span>
+                    <div class="head-btns"> <button class="ibtn sm" id="btnOnline" data-tip="tip_online"><i data-ic="globe"></i></button> <button class="ibtn sm" id="btnHide" data-tip="tip_hide"><i data-ic="eyeoff"></i></button> <button class="ibtn sm" id="btnMin" data-tip="tip_min"><i data-ic="minus"></i></button> <button class="ibtn sm danger" id="btnClose" data-tip="tip_close"><i data-ic="x"></i></button> </div>
+                </div>
+                <h1 class="hero g-display"><span data-t="title">Spawner</span><span class="face"><i data-ic="cube"></i></span></h1>
+                <p class="hero-sub" data-t="hero_sub">Monte e mobilie seus mapas com gizmo, camadas e exportação para YMAP.</p>
+                <div class="projchip" id="projChip"><span id="projName">—</span><em id="projCount">0</em></div>
+            </header>
+            <div class="win-body" id="winBody">
+                <nav class="tabs pills" id="tabs"> <button data-tab="catalog" class="active" data-t="tab_catalog">Catálogo</button> <button data-tab="scene" data-t="tab_scene">Cena</button> <button data-tab="props" data-t="tab_props">Propriedades</button> <button data-tab="tools" data-t="tab_tools">Ferramentas</button> <button data-tab="projects" data-t="tab_projects">Projetos</button> <button data-tab="maps" data-t="tab_maps">Mapas</button> <button data-tab="team" data-t="tab_team">Equipe</button> <button data-tab="export" data-t="tab_export">Exportar</button> <button data-tab="settings" data-t="tab_settings">Ajustes</button> <button data-tab="help" data-t="tab_help">Atalhos</button> </nav>
+                <div class="pages">
+                    <section class="page active" data-page="catalog">
+                        <div class="chips" id="catChips"></div>
+                        <div class="search"> <i data-ic="search"></i> <input type="text" id="catSearch" data-ph="ph_search" placeholder="Buscar modelo..."> <span class="count" id="catCount">0</span> </div>
+                        <div class="row gap" id="catByName" hidden> <button class="btn sm primary grow" id="catUseName"><i data-ic="plus"></i><span id="catUseNameTxt"></span></button> </div>
+                        <div class="vlist" id="catList"></div>
+                        <div class="card spawncard" id="spawnCard" hidden>
+                            <div class="row between">
+                                <div class="grow">
+                                    <div class="lbl" data-t="current_spawn">Colocando agora</div>
+                                    <div class="mono big" id="spawnName">—</div>
+                                </div> <button class="ibtn sm" id="spawnClear" data-tip="tip_spawn_clear"><i data-ic="x"></i></button>
+                            </div>
+                            <div class="hint" data-t="spawn_hint">Clique no mundo para colocar · roda gira · SHIFT+clique continua · botão direito sai</div>
+                        </div>
+                    </section>
+                    <section class="page" data-page="scene">
+                        <div class="card">
+                            <div class="row between">
+                                <div class="lbl" data-t="layers">Camadas</div> <button class="btn sm ghost" id="layerAdd"><i data-ic="plus"></i><span data-t="layer_add">Nova camada</span></button>
+                            </div>
+                            <div class="layers" id="layerList"></div>
+                        </div>
+                        <div class="search"> <i data-ic="search"></i> <input type="text" id="sceneSearch" data-ph="ph_scene_search" placeholder="Filtrar entidades..."> <span class="count" id="sceneCount">0</span> </div>
+                        <div class="chips" id="sceneKinds"></div>
+                        <div class="vlist" id="sceneList"></div>
+                        <div class="row tight"> <button class="btn sm ghost" id="sceneSelAll" data-t="sel_all">Selecionar tudo</button> <button class="btn sm ghost" id="sceneSelNone" data-t="sel_none">Limpar seleção</button> <button class="btn sm ghost" id="sceneInvert" data-t="sel_invert">Inverter</button> <button class="btn sm kitquick" id="sceneSaveKit"><i data-ic="save"></i><span data-t="save_kit_quick">Salvar grupo</span></button> </div>
+                        <div class="row tight"> <button class="btn sm ghost" id="sceneSimilar" data-t="sel_similar">Parecidos</button> <button class="btn sm ghost" id="sceneNearby" data-t="sel_nearby">Perto (10 m)</button> <button class="btn sm ghost" id="sceneHide" data-t="sel_hide">Esconder</button> <button class="btn sm ghost" id="sceneShow" data-t="sel_show">Mostrar</button> </div>
+                        <div class="hint" id="sceneDeleted"></div>
+                    </section>
+                    <section class="page" data-page="props">
+                        <div class="empty" id="propsEmpty" data-t="props_empty">Selecione algo no mundo (clique) ou na aba Cena.</div>
+                        <div class="stack" id="propsBody" hidden>
+                            <div class="card">
+                                <div class="row between">
+                                    <div class="grow">
+                                        <div class="lbl" id="pKind">Objeto</div>
+                                        <div class="mono big" id="pModel">—</div>
+                                        <div class="hint mono" id="pMeta"></div>
+                                    </div>
+                                    <div class="row gap"> <button class="ibtn sm" id="pCopyName" data-tip="tip_copy_name"><i data-ic="copy"></i></button> <button class="ibtn sm" id="pGoto" data-tip="tip_goto"><i data-ic="target"></i></button> </div>
+                                </div>
+                                <div class="mfield"><label data-t="name">Nome</label><input type="text" id="pName" data-ph="ph_optional" placeholder="(opcional)"></div>
+                                <div class="mfield"><label data-t="layer">Camada</label><select id="pLayer"></select></div>
+                                <div class="multi note" id="pMulti" hidden></div>
+                            </div>
+                            <div class="card" id="pTransform">
+                                <div class="row between">
+                                    <div class="lbl" data-t="transform">Transformação</div>
+                                    <div class="row gap"> <button class="btn sm ghost" id="pCopyT" data-tip="tip_copy_t"><i data-ic="copy"></i><span data-t="copy">Copiar</span></button> <button class="btn sm ghost" id="pPasteT" data-tip="tip_paste_t"><i data-ic="paste"></i><span data-t="paste">Colar</span></button> </div>
+                                </div>
+                                <div class="xyz" data-field="pos"> <span class="lbl" data-t="position">Posição</span> <label class="ax x">X<input type="number" step="0.01" data-a="x"></label> <label class="ax y">Y<input type="number" step="0.01" data-a="y"></label> <label class="ax z">Z<input type="number" step="0.01" data-a="z"></label> </div>
+                                <div class="xyz" data-field="rot"> <span class="lbl" data-t="rotation">Rotação</span> <label class="ax x">P<input type="number" step="1" data-a="x"></label> <label class="ax y">R<input type="number" step="1" data-a="y"></label> <label class="ax z">Y<input type="number" step="1" data-a="z"></label> </div>
+                                <div class="row tight"> <button class="btn sm ghost" id="pGround"><i data-ic="ground"></i><span data-t="to_ground">No chão</span></button> <button class="btn sm ghost" id="pResetRot"><i data-ic="reset"></i><span data-t="reset_rot">Zerar inclinação</span></button> <button class="btn sm ghost" id="pNudge" data-tip="tip_nudge"><i data-ic="move"></i><span data-t="nudge">Empurrar</span></button> </div>
+                                <div class="nudge" id="nudgeBox" hidden>
+                                    <div class="row gap"><span class="lbl" data-t="step">Passo</span><input type="number" id="nudgeStep" value="0.05" step="0.01"></div>
+                                    <div class="nudgegrid"> <button data-n="x-">X−</button><button data-n="x+">X+</button> <button data-n="y-">Y−</button><button data-n="y+">Y+</button> <button data-n="z-">Z−</button><button data-n="z+">Z+</button> </div>
+                                </div>
+                                <div class="row tight" id="pCopyFormats"> <button class="chip" data-cf="vec3">vec3</button> <button class="chip" data-cf="vec4">vec4</button> <button class="chip" data-cf="heading">heading</button> <button class="chip" data-cf="lua">Lua</button> <button class="chip" data-cf="json">JSON</button> <button class="chip" data-cf="xml">XML</button> </div>
+                                <div class="hint mono" id="pSize"></div>
+                            </div>
+                            <div class="card">
+                                <div class="row tight"> <label class="check"><input type="checkbox" id="pFrozen"><span data-t="frozen">Congelado</span></label> <label class="check"><input type="checkbox" id="pCollision"><span data-t="collision">Colisão</span></label> <label class="check"><input type="checkbox" id="pVisible"><span data-t="visible">Visível</span></label> </div>
+                            </div>
+                            <div class="card" id="pScale">
+                                <div class="row between">
+                                    <div class="lbl" data-t="scale_title">Tamanho (escala do YMAP)</div><b class="mono" id="sVal">1.00×</b>
+                                </div>
+                                <div class="slider"><input type="range" id="sRange" min="10" max="500" step="5" value="100"></div>
+                                <div class="row tight" id="sQuick"> <button class="chip" data-sc="0.5">0.5×</button> <button class="chip" data-sc="0.75">0.75×</button> <button class="chip" data-sc="1">1×</button> <button class="chip" data-sc="1.25">1.25×</button> <button class="chip" data-sc="1.5">1.5×</button> <button class="chip" data-sc="2">2×</button> <button class="chip" data-sc="3">3×</button> </div> <label class="check"><input type="checkbox" id="sLock" checked="checked"><span data-t="scale_lock">Proporcional (largura e altura juntas)</span></label>
+                                <div class="row gap" id="sAxes" hidden>
+                                    <div class="mfield grow"><label data-t="scale_xy">Largura (XY)</label><input type="number" id="yScaleXY" step="0.05" min="0.05" placeholder="1"></div>
+                                    <div class="mfield grow"><label data-t="scale_z">Altura (Z)</label><input type="number" id="yScaleZ" step="0.05" min="0.05" placeholder="1"></div>
+                                </div>
+                                <div class="mfield"><label data-t="lod_dist">Distância (lodDist, m)</label><input type="number" id="yLod" min="0" step="10" data-ph="ph_default" placeholder="padrão"></div>
+                                <div class="hint" data-t="scale_hint">A caixa laranja mostra o tamanho final. O RedM não aumenta objetos ao vivo: a escala vai salva no projeto e aparece de verdade no YMAP exportado. A distância de carregamento vai para o YMAP e para o recurso gerado.</div>
+                            </div>
+                            <details class="card fold" id="pYmap">
+                                <summary data-t="ymap_opts">Opções do YMAP</summary>
+                                <div class="mfield"><label>flags</label><input type="number" id="yFlags" data-ph="ph_auto" placeholder="automático"></div>
+                            </details>
+                            <details class="card fold" id="pLights">
+                                <summary data-t="lights">Luzes do objeto</summary>
+                                <div class="slider"><span class="lbl" data-t="intensity">Intensidade</span><input type="range" id="lInt" min="0" max="100" value="10"><span id="lIntV">1.0</span></div>
+                                <div class="row gap"><span class="lbl" data-t="color">Cor</span><input type="color" id="lColor" value="#ffd9a0"><select id="lType">
+                                        <option value="0">tipo 0</option>
+                                        <option value="1">tipo 1</option>
+                                        <option value="2">tipo 2</option>
+                                        <option value="3">tipo 3</option>
+                                    </select></div> <label class="check"><input type="checkbox" id="lNoLeak"><span data-t="noleak">Luz sem vazar (a luz não atravessa a parede)</span></label>
+                                <div id="lNoLeakBox" hidden>
+                                    <div class="slider"><span class="lbl" data-t="noleak_range">Alcance</span><input type="range" id="lRange" min="10" max="250" value="60"><span id="lRangeV">6.0 m</span></div>
+                                    <div class="slider"><span class="lbl" data-t="noleak_power">Força</span><input type="range" id="lPower" min="5" max="200" value="40"><span id="lPowerV">4.0</span></div>
+                                    <div class="slider"><span class="lbl" data-t="noleak_height">Altura</span><input type="range" id="lOz" min="-100" max="300" value="30"><span id="lOzV">0.30 m</span></div>
+                                    <div class="hint" data-t="noleak_hint">Apaga a luz original do lampião e desenha uma luz do script no lugar, sem o brilho que passa pela parede. Use a cor acima. Vale no editor e nos Mapas ao vivo (não vai para o YMAP exportado).</div>
+                                </div>
+                                <div class="row tight"> <button class="btn sm ghost" id="lApply" data-t="apply">Aplicar</button> <button class="btn sm ghost" id="lOff" data-t="lights_reset">Remover ajuste</button> </div>
+                                <div class="hint" data-t="lights_hint">Funciona em props que já têm luz (lampiões, velas...). O jogo não informa o alcance da luz.</div>
+                            </details>
+                            <details class="card fold" id="pPed">
+                                <summary data-t="ped_opts">Ped</summary>
+                                <div class="row gap"> <span class="lbl" data-t="outfit">Roupa</span>
+                                    <div class="stepper"> <button class="ibtn sm" id="pedOutPrev"><i data-ic="left"></i></button>
+                                        <div class="step-val"><input type="number" id="pedOutfit" min="-1" value="-1"></div> <button class="ibtn sm" id="pedOutNext"><i data-ic="right"></i></button>
+                                    </div> <span class="hint" data-t="outfit_hint">-1 = aleatória</span>
+                                </div>
+                                <div class="row tight"> <label class="check"><input type="checkbox" id="pedBlock"><span data-t="ped_block">Ignorar eventos</span></label> <label class="check"><input type="checkbox" id="pedInv"><span data-t="ped_inv">Invencível</span></label> </div>
+                                <div class="slider"><span class="lbl" data-t="scale">Escala</span><input type="range" id="pedScale" min="20" max="300" value="100"><span id="pedScaleV">1.00</span></div>
+                                <div class="field"><input type="text" id="pedScenario" list="dlScenarios" data-ph="ph_scenario" placeholder="Cenário (ex.: WORLD_HUMAN_SMOKE)"></div>
+                                <div class="row gap">
+                                    <div class="field grow"><input type="text" id="pedAnimDict" list="dlAnimDicts" data-ph="ph_anim_dict" placeholder="Dicionário da animação"></div>
+                                </div>
+                                <div class="row gap">
+                                    <div class="field grow"><input type="text" id="pedAnimName" list="dlAnimNames" data-ph="ph_anim_name" placeholder="Nome da animação"></div> <input type="number" id="pedAnimFlag" class="tiny" value="1" title="flag">
+                                </div>
+                                <div class="row tight"> <button class="btn sm ghost" id="pedPlayScen" data-t="play_scenario">Cenário</button> <button class="btn sm ghost" id="pedPlayAnim" data-t="play_anim">Animação</button> <button class="btn sm ghost" id="pedClear" data-t="clear_tasks">Parar</button> </div>
+                                <div class="row gap">
+                                    <div class="field grow"><input type="text" id="pedWeapon" list="dlWeapons" data-ph="ph_weapon" placeholder="Arma (WEAPON_...)"></div> <button class="btn sm ghost" id="pedGiveW" data-t="give">Dar</button> <button class="btn sm ghost" id="pedRemoveW" data-t="remove_all">Tirar</button>
+                                </div>
+                            </details>
+                            <details class="card fold" id="pAttach">
+                                <summary data-t="attach">Prender em outra entidade</summary>
+                                <div class="mfield"><label data-t="attach_to">Em</label><select id="atTo"></select></div>
+                                <div class="mfield"><label data-t="bone">Osso</label><input type="text" id="atBone" list="dlBones" data-ph="ph_bone" placeholder="(nenhum)"></div>
+                                <div class="xyz" id="atOff"><span class="lbl">Offset</span> <label class="ax x">X<input type="number" step="0.01" data-a="x" value="0"></label> <label class="ax y">Y<input type="number" step="0.01" data-a="y" value="0"></label> <label class="ax z">Z<input type="number" step="0.01" data-a="z" value="0"></label> </div>
+                                <div class="xyz" id="atRot"><span class="lbl" data-t="rotation">Rotação</span> <label class="ax x">P<input type="number" step="1" data-a="x" value="0"></label> <label class="ax y">R<input type="number" step="1" data-a="y" value="0"></label> <label class="ax z">Y<input type="number" step="1" data-a="z" value="0"></label> </div>
+                                <div class="row tight"> <label class="check"><input type="checkbox" id="atCol" checked="checked"><span data-t="collision">Colisão</span></label> <label class="check"><input type="checkbox" id="atFixed" checked="checked"><span data-t="fixed_rot">Rotação fixa</span></label> </div>
+                                <div class="row tight"> <button class="btn sm primary" id="atApply" data-t="attach_apply">Prender</button> <button class="btn sm ghost" id="atDetach" data-t="detach">Soltar</button> </div>
+                            </details>
+                        </div>
+                    </section>
+                    <section class="page" data-page="tools">
+                        <div class="note" id="toolsSelInfo"></div>
+                        <details class="card fold" open>
+                            <summary data-t="t_align">Alinhar e distribuir</summary>
+                            <div class="row tight"> <button class="btn sm primary" id="alKit"><i data-ic="magnet"></i><span data-t="al_kit">Alinhar peças</span></button> </div>
+                            <div class="hint" data-t="al_kit_hint">Selecione as peças de um kit (ex.: ath_oni_1 e ath_oni_2) e clique: todas vão para a posição e a direção da peça ativa e viram fantasma para você posicionar. Clique para soltar · botão direito cancela.</div>
+                            <div class="row gap"><span class="lbl w5" data-t="axis">Eixo</span>
+                                <div class="seg mini3" id="alAxis"><button data-v="x" class="active">X</button><button data-v="y">Y</button><button data-v="z">Z</button></div>
+                            </div>
+                            <div class="row tight"> <button class="btn sm ghost" data-al="min" data-t="al_min">Mínimo</button> <button class="btn sm ghost" data-al="center" data-t="al_center">Centro</button> <button class="btn sm ghost" data-al="max" data-t="al_max">Máximo</button> <button class="btn sm ghost" data-al="active" data-t="al_active">Do ativo</button> <button class="btn sm ghost" id="alDist" data-t="distribute">Distribuir</button> </div>
+                            <div class="row tight"> <button class="btn sm ghost" id="mirX" data-t="mirror_x">Espelhar X</button> <button class="btn sm ghost" id="mirY" data-t="mirror_y">Espelhar Y</button> <button class="btn sm ghost" id="tGround" data-t="all_ground">Tudo no chão</button> </div>
+                        </details>
+                        <details class="card fold">
+                            <summary data-t="t_wall">Direção da parede</summary>
+                            <div class="hint" data-t="wall_hint">Selecione um objeto já alinhado (ou aponte o mouse para uma parede) e clique em Capturar. Depois selecione o que quer alinhar e clique em Alinhar.</div>
+                            <div class="row tight"> <button class="btn sm ghost" id="wyCapture"><i data-ic="compass"></i><span data-t="wy_capture">Capturar</span></button> <button class="btn sm primary" id="wyApply" data-t="wy_apply">Alinhar</button> <button class="btn sm ghost" id="wyApply90">+90°</button> <button class="btn sm ghost" id="wyApply180">+180°</button> </div>
+                            <div class="hint mono" id="wyInfo"></div>
+                        </details>
+                        <details class="card fold" open>
+                            <summary data-t="t_array">Array (cópias)</summary>
+                            <div class="seg" id="arMode"><button data-v="line" class="active" data-t="ar_line">Em linha</button><button data-v="circle" data-t="ar_circle">Em círculo</button></div>
+                            <div class="mfield"><label data-t="copies">Cópias</label><input type="number" id="arCount" value="4" min="1" max="200"></div>
+                            <div id="arLine">
+                                <div class="xyz" id="arOff"><span class="lbl" data-t="offset">Distância</span> <label class="ax x">X<input type="number" step="0.1" data-a="x" value="1.5"></label> <label class="ax y">Y<input type="number" step="0.1" data-a="y" value="0"></label> <label class="ax z">Z<input type="number" step="0.1" data-a="z" value="0"></label> </div>
+                                <div class="mfield"><label data-t="yaw_step">Giro cada</label><input type="number" id="arYaw" value="0" step="5"></div> <label class="check"><input type="checkbox" id="arLocal" checked="checked"><span data-t="ar_local">Nos eixos do objeto ativo</span></label> <button class="btn sm ghost" id="arFromSize" data-t="ar_from_size">Usar o tamanho do objeto</button>
+                            </div>
+                            <div id="arCircle" hidden>
+                                <div class="mfield"><label data-t="radius">Raio</label><input type="number" id="arRadius" value="3" step="0.25"></div> <label class="check"><input type="checkbox" id="arRotate" checked="checked"><span data-t="ar_face">Girar junto (virado para o centro)</span></label> <label class="check"><input type="checkbox" id="arCursor"><span data-t="ar_cursor">Centro no mouse</span></label>
+                            </div> <button class="btn primary" id="arRun"><i data-ic="grid"></i><span data-t="ar_run">Criar cópias</span></button>
+                        </details>
+                        <details class="card fold" open id="decorCard">
+                            <summary data-t="t_decor">Decorar automaticamente</summary>
+                            <div class="hint" data-t="decor_hint">Voe até um ponto onde a câmera veja o chão e clique em Espalhar. Escolha o kit e os grupos que quer. Os objetos caem nos pisos que estão na tela, em pequenos montes. Cada clique é um passo só no Ctrl+Z.</div>
+                            <div class="mfield"><label data-t="decor_set">Kit</label><select id="decPreset"></select></div>
+                            <div class="chips wrap" id="decCats"></div>
+                            <div class="slider"><span class="lbl" data-t="decor_count">Quantidade</span><input type="range" id="decCount" min="5" max="200" step="5" value="30"><span id="decCountV">30</span></div>
+                            <div class="slider"><span class="lbl" data-t="spacing">Espaço</span><input type="range" id="decSpacing" min="2" max="30" value="6"><span id="decSpacingV">0.6 m</span></div>
+                            <div class="slider"><span class="lbl" data-t="decor_wall">Paredes</span><input type="range" id="decWall" min="0" max="100" value="0"><span id="decWallV">0%</span></div> <label class="check"><input type="checkbox" id="decFloor" checked="checked"><span data-t="decor_floor">Só no chão (nada em cima de muro, mureta ou beirada)</span></label> <label class="check"><input type="checkbox" id="decGround" checked="checked"><span data-t="decor_ground">Assentar no chão (evita objeto flutuando)</span></label>
+                            <div class="row tight"> <button class="btn sm primary" id="decRun"><i data-ic="grid"></i><span data-t="decor_run">Espalhar no que a câmera vê</span></button> <button class="btn sm ghost" id="decUndo" data-t="decor_undo">Desfazer último</button> </div>
+                            <div class="hint mono" id="decInfo"></div>
+                        </details>
+                        <details class="card fold">
+                            <summary data-t="t_fill">Preencher área</summary>
+                            <div class="hint" data-t="fill_hint">Clique em "Desenhar", marque os cantos no chão e gere a prévia. Os modelos vêm da lista abaixo.</div>
+                            <div class="chips wrap" id="fillModels"></div>
+                            <div class="row tight"> <button class="btn sm ghost" id="fillAddSpawn" data-t="fill_add">+ modelo atual</button> <button class="btn sm ghost" id="fillClearModels" data-t="fill_clear_models">Limpar lista</button> </div>
+                            <div class="slider"><span class="lbl" data-t="spacing">Espaço</span><input type="range" id="fillSpacing" min="5" max="150" value="25"><span id="fillSpacingV">2.5 m</span></div>
+                            <div class="slider"><span class="lbl" data-t="jitter">Bagunça</span><input type="range" id="fillJitter" min="0" max="100" value="60"><span id="fillJitterV">60%</span></div>
+                            <div class="row tight"> <label class="check"><input type="checkbox" id="fillYaw" checked="checked"><span data-t="random_yaw">Giro aleatório</span></label> <label class="check"><input type="checkbox" id="fillSlope"><span data-t="fill_slope">Seguir o terreno</span></label> </div>
+                            <div class="row gap"><span class="lbl w5" data-t="sink">Afundar</span><input type="number" id="fillZMin" value="0" step="0.05" class="tiny"><span class="hint">→</span><input type="number" id="fillZMax" value="0" step="0.05" class="tiny"></div>
+                            <div class="row tight"> <button class="btn sm" id="fillDraw"><i data-ic="pen"></i><span data-t="fill_draw">Desenhar</span></button> <button class="btn sm ghost" id="fillUndo" data-t="fill_undo">Desfazer ponto</button> <button class="btn sm ghost" id="fillPreview" data-t="fill_preview">Prévia</button> <button class="btn sm primary" id="fillOk" data-t="fill_ok">Confirmar</button> <button class="btn sm ghost" id="fillCancel" data-t="cancel">Cancelar</button> </div>
+                            <div class="hint mono" id="fillInfo"></div>
+                        </details>
+                        <details class="card fold">
+                            <summary data-t="t_kits">Kits e cópia</summary>
+                            <div class="hint" data-t="kits_hint">Um kit guarda um conjunto montado (ex.: mesa com cadeiras) para colocar de novo com um clique. Fica salvo no servidor.</div>
+                            <div class="row gap">
+                                <div class="field grow"><input type="text" id="kitName" data-ph="ph_kit" placeholder="Nome do kit"></div> <button class="btn sm primary" id="kitSave" data-t="kit_save">Salvar seleção</button>
+                            </div>
+                            <div class="items" id="kitList"></div>
+                            <div class="row tight"> <button class="btn sm ghost" id="tCopy" data-t="copy_sel">Copiar seleção (Ctrl+C)</button> <button class="btn sm ghost" id="tPaste" data-t="paste_sel">Colar no mouse (Ctrl+V)</button> </div>
+                        </details>
+                        <details class="card fold">
+                            <summary data-t="t_swap">Trocar modelo</summary>
+                            <div class="hint" data-t="swap_hint">Escolha um modelo no Catálogo e troque os selecionados mantendo posição e rotação.</div> <button class="btn sm ghost" id="swapRun"><i data-ic="swap"></i><span id="swapTxt">—</span></button>
+                        </details>
+                    </section>
+                    <section class="page" data-page="projects">
+                        <div class="card">
+                            <div class="lbl" data-t="project_current">Projeto atual</div>
+                            <div class="row gap">
+                                <div class="field grow"><input type="text" id="projInput" data-ph="ph_project" placeholder="Nome do projeto"></div> <button class="btn sm primary" id="projSave"><i data-ic="save"></i><span data-t="save">Salvar</span></button>
+                            </div>
+                            <div class="row tight"> <button class="btn sm ghost" id="projNew"><i data-ic="file"></i><span data-t="project_new">Novo (limpa a cena)</span></button> <span class="hint" id="storageInfo"></span> </div>
+                        </div>
+                        <div class="row between">
+                            <div class="seg mini3" id="projKind"><button data-v="project" class="active" data-t="projects">Projetos</button><button data-v="backup" data-t="backups">Backups</button></div> <button class="ibtn sm" id="projRefresh" data-tip="tip_refresh"><i data-ic="refresh"></i></button>
+                        </div>
+                        <div class="seg" id="projLoadMode"> <button data-v="replace" class="active" data-t="load_replace">Substituir cena</button> <button data-v="exact" data-t="load_merge">Juntar</button> <button data-v="cursor" data-t="load_cursor">No mouse</button> </div>
+                        <div class="items" id="projList"></div>
+                        <details class="card fold">
+                            <summary data-t="migrate">Mapas do Spooner antigo</summary>
+                            <div class="hint" data-t="migrate_hint">Lê os bancos salvos pelo Spooner neste PC (KVP) e envia para o servidor como projetos.</div> <button class="btn sm ghost" id="migrateRun" data-t="migrate_run">Importar mapas antigos</button>
+                        </details>
+                    </section>
+                    <section class="page" data-page="maps">
+                        <div class="note" data-t="maps_note">Mapas ao vivo ficam no servidor e aparecem para todos os jogadores, sem gerar recurso. Clique num objeto de um mapa (ou em Editar) para mudar o que já está no mapa.</div>
+                        <div class="card">
+                            <div class="lbl" data-t="map_publish">Publicar a cena como mapa ao vivo</div>
+                            <div class="field"><input type="text" id="mapName" data-ph="ph_map_name" placeholder="Nome do mapa"></div>
+                            <div class="mfield"><label data-t="scope">O quê</label><select id="mapScope"></select></div>
+                            <div class="mfield"><label data-t="map_duration">Duração</label><select id="mapHours"></select></div> <button class="btn primary" id="mapPublish"><i data-ic="globe"></i><span data-t="map_publish_btn">Publicar para todos</span></button>
+                            <div class="hint" data-t="map_publish_hint">Os objetos publicados viram a camada do mapa e ficam em edição com você. Clique em Terminar quando acabar: aí o mapa aparece para todos.</div>
+                        </div>
+                        <div class="row between">
+                            <div class="lbl" data-t="maps_list">Mapas no servidor</div><button class="ibtn sm" id="mapsRefresh" data-tip="tip_refresh"><i data-ic="refresh"></i></button>
+                        </div>
+                        <div class="items" id="mapsList"></div>
+                    </section>
+                    <section class="page" data-page="team">
+                        <div class="card">
+                            <div class="row between">
+                                <div class="lbl" data-t="team_online">Staffs no editor</div><button class="ibtn sm" id="teamRefresh" data-tip="tip_refresh"><i data-ic="refresh"></i></button>
+                            </div>
+                            <div class="items" id="teamList"></div>
+                            <div class="hint" data-t="team_hint">Cada staff tem a própria cena. O que um coloca aparece para os outros com caixa laranja e o nome dele: ninguém apaga nem pega o do outro sem querer. Projeto aberto por outro staff avisa antes de sobrescrever.</div>
+                        </div>
+                        <div class="card">
+                            <div class="row between">
+                                <div class="lbl" data-t="world_title">Objetos do jogo removidos para todos</div><b class="mono" id="worldCount">0</b>
+                            </div>
+                            <div class="hint" data-t="world_hint">Vêm da ferramenta Pegar do mapa (T) e do conta-gotas &gt; Remover para todos. Ao restaurar, o objeto volta quando a área recarregar.</div>
+                            <div class="items" id="worldList"></div>
+                            <div class="row tight"> <button class="btn sm ghost" id="worldLoad" data-t="world_load">Ver lista</button> <button class="btn sm ghost danger" id="worldRestoreAll" data-t="world_restore_all">Restaurar todos</button> </div>
+                        </div>
+                        <div class="card" id="logsCard">
+                            <div class="row between">
+                                <div class="lbl" data-t="logs_title">Registro de ações</div><button class="ibtn sm" id="logsRefresh" data-tip="tip_refresh"><i data-ic="refresh"></i></button>
+                            </div>
+                            <div class="items logs" id="logsList"></div>
+                        </div>
+                    </section>
+                    <section class="page" data-page="export">
+                        <div class="seg" id="ioMode"><button data-v="export" class="active" data-t="export">Exportar</button><button data-v="import" data-t="import">Importar</button></div>
+                        <div class="stack" id="exportBox">
+                            <div class="mfield"><label data-t="format">Formato</label><select id="exFormat"></select></div>
+                            <div class="mfield"><label data-t="scope">O quê</label><select id="exScope"></select></div>
+                            <div class="mfield" id="exNameRow"><label data-t="file_name">Nome</label><input type="text" id="exName" placeholder="meu_mapa"></div>
+                            <div class="mfield" id="exLodRow"><label>lodDist</label><input type="number" id="exLod" value="150"></div>
+                            <div class="stack" id="exMlo" hidden>
+                                <div class="lbl" data-t="mlo_origin">Origem do MLO (posição + heading)</div>
+                                <div class="xyz" id="exOrigin"> <label class="ax x">X<input type="number" step="0.01" data-a="x" value="0"></label> <label class="ax y">Y<input type="number" step="0.01" data-a="y" value="0"></label> <label class="ax z">Z<input type="number" step="0.01" data-a="z" value="0"></label> <label class="ax w">H<input type="number" step="1" data-a="h" value="0"></label> </div>
+                                <div class="row tight"> <button class="btn sm ghost" id="exOrigSel" data-t="origin_sel">Do objeto ativo</button> <button class="btn sm ghost" id="exOrigMouse" data-t="origin_mouse">Do mouse</button> <button class="btn sm ghost" id="exOrigOld" data-t="origin_old">Antigo (Z −120)</button> </div> <label class="check"><input type="checkbox" id="exMloWrap"><span data-t="mlo_wrap">Montar como CMapData (igual ao antigo)</span></label>
+                            </div>
+                            <div class="note" id="exNote" hidden></div>
+                            <div class="row tight"> <button class="btn sm primary" id="exRun"><i data-ic="play"></i><span data-t="generate">Gerar</span></button> <button class="btn sm ghost" id="exCopy"><i data-ic="copy"></i><span data-t="copy">Copiar</span></button> <button class="btn sm ghost" id="exSave"><i data-ic="save"></i><span data-t="save_file">Salvar arquivo</span></button> <button class="btn sm ghost" id="exResource"><i data-ic="box"></i><span data-t="make_resource">Gerar recurso</span></button> </div> <textarea id="exOut" rows="12" spellcheck="false" readonly="readonly"></textarea>
+                        </div>
+                        <div class="stack" id="importBox" hidden>
+                            <div class="mfield"><label data-t="format">Formato</label><select id="imFormat"></select></div>
+                            <div class="row gap">
+                                <div class="field grow"><input type="text" id="imUrl" data-ph="ph_url" placeholder="Importar de um link (raw)"></div> <button class="btn sm ghost" id="imFetch" data-t="fetch">Baixar</button>
+                            </div> <textarea id="imIn" rows="12" spellcheck="false" data-ph="ph_paste" placeholder="Cole aqui o YMAP XML, JSON, script..."></textarea>
+                            <div class="seg" id="imMode"> <button data-v="exact" class="active" data-t="im_exact">Posição original</button> <button data-v="cursor" data-t="im_cursor">No mouse</button> <button data-v="replace" data-t="load_replace">Substituir cena</button> </div> <button class="btn primary" id="imRun"><i data-ic="load"></i><span data-t="import">Importar</span></button>
+                            <div class="hint mono" id="imInfo"></div>
+                        </div>
+                    </section>
+                    <section class="page" data-page="settings">
+                        <div class="card">
+                            <div class="lbl" data-t="language">Idioma</div>
+                            <div class="seg" id="setLang"><button data-v="pt">Português</button><button data-v="en">English</button></div>
+                        </div>
+                        <div class="card">
+                            <div class="lbl" data-t="camera">Câmera</div>
+                            <div class="slider"><span class="lbl w6" data-t="sensitivity">Sensibilidade</span><input type="range" id="setSens" min="3" max="60" value="14"><span id="setSensV">0.14</span></div>
+                            <div class="slider"><span class="lbl w6">FOV</span><input type="range" id="setFov" min="25" max="95" value="55"><span id="setFovV">55</span></div> <button class="btn sm ghost" id="setToPlayer" data-t="cam_to_player">Voltar a câmera para o jogador</button>
+                        </div>
+                        <div class="card">
+                            <div class="lbl" data-t="snap">Snap (CTRL inverte)</div>
+                            <div class="mfield"><label data-t="snap_move">Mover (m)</label><input type="number" id="setSnapMove" value="0.25" step="0.05"></div>
+                            <div class="mfield"><label data-t="snap_rot">Girar (°)</label><input type="number" id="setSnapRot" value="15" step="1"></div>
+                        </div>
+                        <div class="card">
+                            <div class="lbl" data-t="gizmo">Gizmo</div>
+                            <div class="slider"><span class="lbl w6" data-t="gizmo_size">Tamanho</span><input type="range" id="setGizmo" min="50" max="200" value="100"><span id="setGizmoV">100%</span></div> <label class="check"><input type="checkbox" id="setLabels"><span data-t="labels">Mostrar rótulos no mundo (N)</span></label>
+                        </div>
+                        <div class="card">
+                            <div class="lbl" data-t="interface">Interface</div>
+                            <div class="slider"><span class="lbl w6" data-t="ui_scale">Escala</span><input type="range" id="setUi" min="75" max="140" value="100"><span id="setUiV">100%</span></div> <button class="btn sm ghost" id="setTeleport" data-t="teleport">Teleportar o jogador para o mouse e fechar</button>
+                        </div>
+                    </section>
+                    <section class="page" data-page="help">
+                        <div class="keys" id="helpKeys"></div>
+                        <div class="card">
+                            <div class="lbl" data-t="credits">Créditos</div>
+                            <div class="hint" data-t="credits_txt">Garden Spawner · Garden Studios. Código 100% próprio. Dados do jogo (modelos, peds, animações): rdr3_discoveries.</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div class="grip" id="grip"></div>
+        </div>
+        <div class="topbar" id="topbar">
+            <div class="seg mini3" id="tbOrient"> <button data-v="global" class="active" data-t="global">Global</button> <button data-v="local" data-t="local">Local</button> </div>
+            <div class="seg mini3" id="tbPivot"> <button data-v="median" class="active" data-tip="tip_pivot_median" data-t="pv_median">Centro</button> <button data-v="active" data-tip="tip_pivot_active" data-t="pv_active">Ativo</button> <button data-v="individual" data-tip="tip_pivot_individual" data-t="pv_individual">Cada um</button> </div> <button class="ibtn sm" id="tbSnap" data-tip="tip_snap"><i data-ic="magnet"></i></button> <span class="tbinfo" id="tbSnapInfo">0.25 m · 15°</span> <span class="sep"></span>
+            <div class="placeopts" id="tbPlace">
+                <div class="seg mini3" id="tbAlign"> <button data-v="up" class="active" data-t="al_up">Em pé</button> <button data-v="normal" data-t="al_normal">Na superfície</button> </div> <button class="ibtn sm" id="tbWall" data-tip="tip_wall"><i data-ic="wall"></i></button> <button class="ibtn sm" id="tbRandom" data-tip="tip_random"><i data-ic="dice"></i></button>
+            </div>
+        </div>
+        <nav class="dock" id="dock"> <button class="ibtn" data-tool="select" data-gz="none" data-tip="tip_select"><i data-ic="cursor"></i></button> <button class="ibtn on" data-tool="select" data-gz="move" data-tip="tip_move"><i data-ic="move"></i></button> <button class="ibtn" data-tool="select" data-gz="rotate" data-tip="tip_rotate"><i data-ic="rotate"></i></button> <button class="ibtn" data-tool="select" data-gz="both" data-tip="tip_transform"><i data-ic="transform"></i></button> <button class="ibtn" data-tool="place" data-tip="tip_place"><i data-ic="plusbox"></i></button> <button class="ibtn" data-tool="eyedrop" data-tip="tip_eyedrop"><i data-ic="drop"></i></button> <button class="ibtn" data-tool="grab" data-tip="tip_grab"><i data-ic="hand"></i></button> <button class="ibtn" data-tool="wcopy" data-tip="tip_wcopy"><i data-ic="copy"></i></button> <button class="ibtn" data-tool="measure" data-tip="tip_measure"><i data-ic="ruler"></i></button> <span class="sep"></span> <button class="ibtn" id="dUndo" data-tip="tip_undo"><i data-ic="undo"></i></button> <button class="ibtn" id="dRedo" data-tip="tip_redo"><i data-ic="redo"></i></button> <span class="sep"></span> <button class="ibtn" id="dDup" data-tip="tip_dup"><i data-ic="dup"></i></button> <button class="ibtn" id="dGround" data-tip="tip_ground"><i data-ic="ground"></i></button> <button class="ibtn" id="dDel" data-tip="tip_delete"><i data-ic="trash"></i></button> <span class="sep"></span> <button class="ibtn" id="dFrame" data-tip="tip_frame"><i data-ic="focus"></i></button> <button class="ibtn" id="dLabels" data-tip="tip_labels"><i data-ic="tag"></i></button> </nav>
+        <div class="rail" id="rail">
+            <div class="tip"><span data-t="hint_look">Botão direito + arrastar: olhar · com WASD voa</span><i data-ic="mouse"></i></div>
+            <div class="tip"><span data-t="hint_orbit">Rodinha apertada: orbitar · SHIFT arrasta</span><i data-ic="orbit"></i></div>
+            <div class="tip"><span data-t="hint_wheel">Roda: aproximar · com o botão direito muda a velocidade</span><i data-ic="wheel"></i></div>
+            <div class="zoom"> <button id="spdUp">+</button>
+                <div class="ticks" id="spdTicks"></div> <button class="minus" id="spdDown">−</button> <span class="spdval" id="spdVal">5 m/s</span>
+            </div>
+        </div>
+        <div class="status" id="status">
+            <div class="st-mode" id="stMode">—</div>
+            <div class="st-row"><span data-t="st_cursor">Mouse</span><b id="stCursor">—</b></div>
+            <div class="st-row"><span data-t="st_cam">Câmera</span><b id="stCam">—</b></div>
+            <div class="st-row"><span data-t="st_sel">Seleção</span><b id="stSel">0</b></div>
+            <div class="st-row" id="stMeasureRow" hidden><span data-t="st_measure">Medida</span><b id="stMeasure">—</b></div>
+        </div>
+        <div class="inspect g-surface" id="inspect" hidden>
+            <div class="row between"><strong class="g-display" data-t="eyedrop">Conta-gotas</strong><button class="ibtn sm" id="inClose"><i data-ic="x"></i></button></div>
+            <div class="mono big" id="inName">—</div>
+            <div class="hint mono" id="inMeta"></div>
+            <div class="row tight"> <button class="btn sm primary" id="inUse" data-t="in_use">Usar para colocar</button> <button class="btn sm ghost" id="inCopy" data-t="in_copy">Copiar nome</button> <button class="btn sm ghost" id="inHash" data-t="in_hash">Copiar hash</button> </div>
+            <div class="row tight" id="inWorldActs"> <button class="btn sm ghost" id="inAdopt" data-t="in_adopt">Trazer para o projeto</button> <button class="btn sm ghost" id="inDelete" data-t="in_delete">Apagar do mapa</button> <button class="btn sm ghost" id="inWorldAll" data-t="in_world_all" hidden>Remover para todos</button> </div>
+            <div class="row tight"> <button class="btn sm primary" id="inLiveEdit" data-t="in_live_edit" hidden>Editar este mapa</button> </div>
+        </div>
+    </div>
+    <div class="ctx" id="ctx" hidden></div>
+    <div class="palette g-surface" id="palette" hidden>
+        <div class="search"><i data-ic="search"></i><input type="text" id="palInput" data-ph="ph_palette" placeholder="Buscar modelo ou ação..."><span class="count">Ctrl+K</span></div>
+        <div class="vlist" id="palList"></div>
+    </div>
+    <div class="modal-bg" id="modalBg" hidden>
+        <div class="modal g-surface"> <strong class="g-display" id="mdTitle">—</strong>
+            <p class="hint" id="mdText"></p>
+            <div class="field" id="mdField"><input type="text" id="mdInput"></div>
+            <div class="row tight end"> <button class="btn sm ghost" id="mdCancel" data-t="cancel">Cancelar</button> <button class="btn sm primary" id="mdOk">OK</button> </div>
+        </div>
+    </div>
+    <div class="banner" id="hiddenBanner" hidden><span data-t="hidden_banner">Interface oculta · H para mostrar</span></div>
+    <div class="toasts" id="toasts"></div> <datalist id="dlScenarios"></datalist> <datalist id="dlWeapons"></datalist> <datalist id="dlBones"></datalist> <datalist id="dlAnimDicts"></datalist> <datalist id="dlAnimNames"></datalist>
+    <script src="data/catalog.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/i18n_team.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/gizmo.js"></script>
+    <script src="js/formats.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/collab.js"></script>
+    <script src="data/online_catalog.js"></script>
+    <script src="js/online.js"></script>
+    <script src="garden-brand.js"></script>
+</body>
+
+</html>

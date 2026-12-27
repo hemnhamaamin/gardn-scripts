@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+  <meta charset="UTF-8">
+  <title>Garden Spawn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+  <div class="shade"></div>
+
+  <!-- lista das cidades -->
+  <aside class="panel list" data-drag-panel="list">
+    <div class="title" data-drag>
+      <h1 data-t="title">Destino</h1>
+      <span class="sticker garden-ico"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+    </div>
+    <p class="sub" data-t="subtitle">Escolha onde a sua história começa. Clique num ponto para ver de cima.</p>
+    <div class="cities" id="cities"></div>
+    <div class="keys">
+      <span><kbd>↑</kbd><kbd>↓</kbd> <i data-t="k_nav">navegar</i></span>
+      <span><kbd>Enter</kbd> <i data-t="k_go">começar aqui</i></span>
+      <button class="lang" id="b-lang">PT</button>
+    </div>
+  </aside>
+
+  <!-- mapinha -->
+  <section class="panel minimap" data-drag-panel="minimap">
+    <div class="mm-head" data-drag><span data-t="map">Mapa</span><b id="mm-count"></b></div>
+    <div class="mm" id="mm"></div>
+  </section>
+
+  <!-- cartão da cidade -->
+  <section class="panel card" id="card" data-drag-panel="card" data-drag>
+    <span class="region" id="c-region"></span>
+    <h2 id="c-name"></h2>
+    <p id="c-desc"></p>
+    <div class="tags" id="c-tags"></div>
+    <button class="go" id="b-go"><span data-t="go">Começar aqui</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </section>
+
+  <div class="tip" id="tip"></div>
+</div>
+<script src="script.js"></script>
+<script src="garden-drag.js"></script>
+</body>
+</html>

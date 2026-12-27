@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><script>window.addEventListener("message",function(e){var m=e.data;if(m&&m.action==="gardenHideAll"){var r=document.documentElement.style;r.visibility=m.on?"hidden":"";r.opacity=m.on?"0":"";}});</script>
+  <meta charset="UTF-8">
+  <title>Garden Moonshine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- painel principal (livro, loja, bar, admin...) -->
+  <div id="panel" class="panel" hidden></div>
+
+  <!-- minigames -->
+  <div id="game" class="game" hidden></div>
+
+  <!-- botão de interação -->
+  <div id="prompt" class="prompt" hidden><kbd id="prompt-k">E</kbd><div><b id="prompt-t"></b><small id="prompt-s"></small></div></div>
+
+  <!-- entrega -->
+  <div id="delivery" class="delivery" hidden></div>
+
+  <!-- mira do cadastro -->
+  <div id="aimhud" class="aimhud" hidden><div class="ah-cross"><i></i><i></i><i></i><i></i><b></b></div><div class="ah-card"><div class="ah-top"><span class="ah-mode">✦</span><b class="ah-title"></b></div><div class="ah-target"></div><div class="ah-info"></div><div class="ah-keys"></div></div></div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+<script src="garden-brand.js"></script></body>
+</html>
