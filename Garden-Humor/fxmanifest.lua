@@ -10,7 +10,7 @@ version '1.1.0'
 
 shared_scripts { '@ox_lib/init.lua', '@Garden-UI/bridge/core.lua', 'config.lua', 'locale.lua' }
 client_scripts { 'client/main.lua' }
-server_scripts { 'server/main.lua' }
+server_scripts { '@Garden-UI/server/helpers.lua', 'server/main.lua' }
 
 dependencies { 'Garden-UI', 'ox_lib' }
 

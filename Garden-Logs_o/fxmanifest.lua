@@ -10,10 +10,13 @@ version '1.0.0'
 
 shared_script 'garden_alias.lua' -- exports com o nome oficial / exports under the store name
 shared_scripts {
+    '@ox_lib/init.lua',
+    '@Garden-UI/bridge/core.lua',
     'config.lua',
 }
 
 server_scripts {
+    '@Garden-UI/server/helpers.lua',
     'config_server.lua',
     'server/main.lua',
 }
@@ -27,4 +30,5 @@ server_exports {
     'LogError',
     'PlayerInfo',
 }
+dependencies { 'Garden-UI', 'ox_lib' }
 provide 'Garden-Logs' -- outros scripts Garden acham este pelo nome oficial / other Garden scripts find it by its store name

@@ -9,7 +9,7 @@ description 'Garden Expiry (Open Source) | https://discord.gg/Gardenstudios | It
 version '1.2.0'
 
 shared_scripts { '@ox_lib/init.lua', '@Garden-UI/bridge/core.lua', 'config.lua' }
-server_scripts { 'server.lua' }
+server_scripts { '@Garden-UI/server/helpers.lua', 'server.lua' }
 
 dependencies { 'Garden-UI', 'ox_lib' }
 

@@ -5,6 +5,7 @@ local Lang = Config.Language
 local function T(k, ...) return HumorT(Lang, k, ...) end
 local function notify(msg, kind) lib.notify({ description = msg, type = kind or 'inform', duration = 6000 }) end
 local function humor() return tonumber(LocalPlayer.state.humor) or Config.Start end
+RegisterNetEvent('gardenhumor:sync', function(key, value) if key then LocalPlayer.state:set(key, value, false) end end)
 
 local ROD = joaat('WEAPON_FISHINGROD')
 local Trolley = {}

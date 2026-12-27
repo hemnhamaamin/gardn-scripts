@@ -16,6 +16,7 @@ shared_scripts {
 }
 client_scripts { 'client/main.lua' }
 server_scripts {
+    '@Garden-UI/server/helpers.lua',
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
 }
