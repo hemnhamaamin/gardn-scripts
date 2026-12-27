@@ -10,7 +10,7 @@ version '1.0.0'
 shared_script 'garden_alias.lua' -- exports com o nome oficial / exports under the store name
 shared_scripts { '@ox_lib/init.lua', '@Garden-UI/bridge/core.lua', 'config.lua' }
 client_scripts { 'client/main.lua' }
-server_scripts { '@oxmysql/lib/MySQL.lua', 'server/main.lua' }
+server_scripts { '@Garden-UI/server/helpers.lua', '@oxmysql/lib/MySQL.lua', 'server/main.lua' }
 
 ui_page 'html/index.html'
 files { 'html/index.html', 'html/style.css', 'html/app.js', 'html/garden-scroll.js', 'html/garden-drag.js', 'html/fonts/*', 'html/img/*', 'inventory_images/*' }

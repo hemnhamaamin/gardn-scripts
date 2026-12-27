@@ -11,7 +11,7 @@ version '1.1.1'
 shared_scripts { '@ox_lib/init.lua', '@Garden-UI/bridge/core.lua', 'config.lua' }
 
 client_scripts { 'client/main.lua' }
-server_script 'server/main.lua'
+server_scripts { '@Garden-UI/server/helpers.lua', 'server/main.lua' }
 
 ui_page 'html/index.html'
 files { 'html/index.html', 'html/garden-drag.js', 'html/style.css', 'html/app.js', 'html/fonts/*.woff2' }

@@ -12,6 +12,7 @@ for _, m in ipairs(Config.Beds) do BedHash[#BedHash + 1] = joaat(m) end
 local near, sleeping = nil, false   -- near = { obj?, pos, h, ground }
 
 RegisterNetEvent('gardensono:beds', function(d) if type(d) == 'table' then Extra = { models = d.models or {}, points = d.points or {} } end end)
+RegisterNetEvent('gardensono:sync', function(key, value) if key then LocalPlayer.state:set(key, value, false) end end)
 CreateThread(function()
     Wait(2500)
     local d = lib.callback.await('gardensono:beds', false)
@@ -213,7 +214,9 @@ local function openAdmin()
         { title = T('a_here'), description = T('a_here_d'), icon = 'location-dot', onSelect = function()
             local r = lib.inputDialog(T('a_here'), { { type = 'input', label = T('a_pname'), default = '' } })
             if not r then return end
-            local ok, msg = lib.callback.await('gardensono:addPoint', false, r[1])
+            local ped = PlayerPedId()
+            local c = GetEntityCoords(ped)
+            local ok, msg = lib.callback.await('gardensono:addPoint', false, r[1], { x = c.x, y = c.y, z = c.z, h = GetEntityHeading(ped) })
             if msg then notify(msg, ok and 'success' or 'error') end
         end },
     }

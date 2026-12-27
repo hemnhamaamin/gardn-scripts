@@ -13,7 +13,7 @@ provide 'chat'
 shared_script 'garden_alias.lua' -- exports com o nome oficial / exports under the store name
 shared_scripts { '@ox_lib/init.lua', '@Garden-UI/bridge/core.lua', 'config.lua' }
 client_scripts { 'client.lua' }
-server_scripts { 'server.lua' }
+server_scripts { '@Garden-UI/server/helpers.lua', 'server.lua' }
 
 ui_page 'html/index.html'
 files { 'html/index.html', 'html/style.css', 'html/app.js', 'html/fonts/*.woff' }

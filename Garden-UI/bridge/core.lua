@@ -11,7 +11,7 @@
 --    GardenInv   mesmo formato das exports do rsg-inventory (GardenInv:AddItem(src, ...))
 --    GardenItems AddItem / AddItems / UpdateItem / RemoveItem do cadastro de itens
 -- ============================================================================
-if GardenCore then return end
+if GardenCore and GardenInv then return end
 
 local SERVER = IsDuplicityVersion()
 local RES = GetCurrentResourceName()
@@ -31,11 +31,24 @@ local function proxy(res)
     end })
 end
 
-if GardenFW == 'rsg' then
-    GardenCore = exports['rsg-core']:GetCoreObject()
+if GardenFW == 'rsg' and SERVER then
+    local ok, core = pcall(function() return exports['rsg-core']:GetCoreObject() end)
+    if ok then GardenCore = core end
     GardenInv = proxy('rsg-inventory')
     GardenItems = proxy('rsg-core')
+    -- The client adapter uses this same resource-local callback when the RSG
+    -- core object does not expose a synchronous GetPlayerData function.
+    if lib and lib.callback and GardenCore and GardenCore.Functions then
+        lib.callback.register('garden:core:pd:' .. RES, function(src)
+            local player = GardenCore.Functions.GetPlayer and GardenCore.Functions.GetPlayer(src)
+            return player and player.PlayerData or nil
+        end)
+    end
     return
+end
+if GardenFW == 'rsg' then
+    local ok, core = pcall(function() return exports['rsg-core']:GetCoreObject() end)
+    if ok then GardenCore = core end
 end
 
 -- ---------------------------------------------------------------------------
@@ -44,10 +57,14 @@ end
 local UI = 'Garden-UI'
 local function ui(fn, ...)
     if RES == UI and GardenStore and GardenStore[fn] then return GardenStore[fn](...) end
-    local ok, a, b = pcall(function(...) return exports[UI][fn](exports[UI], ...) end, ...)
+    local args = table.pack(...)
+    local ok, a, b = pcall(function()
+        return exports[UI][fn](exports[UI], table.unpack(args, 1, args.n))
+    end)
     if ok then return a, b end
     return nil
 end
+local function resultOk(value) return value ~= nil and value ~= false end
 
 local itemCache = {}
 local SharedItems = setmetatable({}, {
@@ -68,7 +85,13 @@ local SharedJobs = setmetatable({}, { __index = function(_, k)
     return { label = k, grades = { ['0'] = { name = k } } }
 end })
 
-GardenCore = { Functions = {}, Shared = { Items = SharedItems, Jobs = SharedJobs, Weapons = {} }, Config = {}, Framework = GardenFW }
+if not GardenCore then
+    GardenCore = { Functions = {}, Shared = { Items = SharedItems, Jobs = SharedJobs, Weapons = {} }, Config = {}, Framework = GardenFW }
+end
+GardenCore.Functions = GardenCore.Functions or {}
+GardenCore.Shared = GardenCore.Shared or { Items = SharedItems, Jobs = SharedJobs, Weapons = {} }
+GardenCore.Config = GardenCore.Config or {}
+GardenCore.Framework = GardenCore.Framework or GardenFW
 
 -- ===========================================================================
 -- SERVIDOR
@@ -101,18 +124,32 @@ if SERVER then
     end
 
     -- itens no formato do rsg-inventory: { name, label, amount, info, slot, weight, type, image }
-    local function itensVorp(src)
-        local ok, lista = pcall(function() return exports[VINV]:getUserInventoryItems(src) end)
+    local function normalizeVorpItem(it, fallbackSlot)
+        if type(it) ~= 'table' or not it.name then return nil end
+        local id = it.id or it.mainid or it.crafted_id
+        local slot = tonumber(it.slot) or tonumber(id) or tonumber(fallbackSlot) or fallbackSlot
+        local amount = tonumber(it.amount or it.count) or 1
+        return {
+            name = it.name, label = it.label or it.name, amount = amount, count = amount,
+            info = type(it.info) == 'table' and it.info or (type(it.metadata) == 'table' and it.metadata or {}),
+            slot = slot, weight = tonumber(it.weight) or 0, type = it.type or 'item',
+            image = it.image or (it.name .. '.png'), id = id,
+        }
+    end
+    local function normalizeVorpList(lista)
         local out = {}
-        if ok and type(lista) == 'table' then
-            for _, it in pairs(lista) do
-                local slot = tonumber(it.id or it.mainid) or (#out + 1)
-                out[slot] = { name = it.name, label = it.label, amount = tonumber(it.count) or 1, count = tonumber(it.count) or 1,
-                    info = it.metadata or {}, slot = slot, weight = it.weight or 0, type = 'item',
-                    image = it.name .. '.png', id = it.id }
-            end
+        if type(lista) ~= 'table' then return out end
+        local index = 0
+        for key, it in pairs(lista) do
+            index = index + 1
+            local item = normalizeVorpItem(it, tonumber(key) or index)
+            if item then out[item.slot or index] = item end
         end
         return out
+    end
+    local function itensVorp(src)
+        local ok, lista = pcall(function() return exports[VINV]:getUserInventoryItems(src) end)
+        return ok and normalizeVorpList(lista) or {}
     end
     local function itensDe(src)
         if GardenFW == 'vorp' then return itensVorp(src) end
@@ -158,18 +195,31 @@ if SERVER then
         function F.GetMoney(tipo) return pd.money[tipo or 'cash'] or 0 end
         function F.AddMoney(tipo, qtd, motivo)
             qtd = tonumber(qtd) or 0 if qtd <= 0 then return false end
-            if c then c.addCurrency(moedaVorp(tipo), qtd)
-            else ui('AddMoney', id, tipo or 'cash', qtd) end
-            pd.money[tipo or 'cash'] = (pd.money[tipo or 'cash'] or 0) + qtd
-            TriggerEvent('RSGCore:Server:OnMoneyChange', src, tipo or 'cash', qtd, 'add', motivo)
+            tipo = tipo or 'cash'
+            local result
+            if c then
+                result = c.addCurrency(moedaVorp(tipo), qtd)
+                if result == false then return false end
+            else
+                result = ui('AddMoney', id, tipo, qtd)
+                if not resultOk(result) then return false end
+            end
+            pd.money[tipo] = (pd.money[tipo] or 0) + qtd
+            TriggerEvent('RSGCore:Server:OnMoneyChange', src, tipo, qtd, 'add', motivo)
             return true
         end
         function F.RemoveMoney(tipo, qtd, motivo)
             qtd = tonumber(qtd) or 0 if qtd <= 0 then return false end
             tipo = tipo or 'cash'
             if (pd.money[tipo] or 0) < qtd then return false end
-            if c then c.removeCurrency(moedaVorp(tipo), qtd)
-            else ui('AddMoney', id, tipo, -qtd) end
+            local result
+            if c then
+                result = c.removeCurrency(moedaVorp(tipo), qtd)
+                if result == false then return false end
+            else
+                result = ui('AddMoney', id, tipo, -qtd)
+                if not resultOk(result) then return false end
+            end
             pd.money[tipo] = (pd.money[tipo] or 0) - qtd
             TriggerEvent('RSGCore:Server:OnMoneyChange', src, tipo, qtd, 'remove', motivo)
             return true
@@ -186,7 +236,12 @@ if SERVER then
         function F.GetItemsByName(nome) local r = {} for _, it in pairs(pd.items) do if it.name == nome then r[#r + 1] = it end end return r end
         function F.GetItemBySlot(slot) return pd.items[tonumber(slot)] end
         function F.HasItem(nome, qtd) return GardenInv:HasItem(src, nome, qtd) end
-        function F.SetMetaData(k, v) pd.metadata[k] = v ui('SetMeta', id, k, v) end
+        function F.SetMetaData(k, v)
+            local result = ui('SetMeta', id, k, v)
+            if not resultOk(result) then return false end
+            pd.metadata[k] = v
+            return true
+        end
         function F.GetMetaData(k) return pd.metadata[k] end
         function F.SetPlayerData(k, v)
             if k == 'metadata' and type(v) == 'table' then for a, b in pairs(v) do F.SetMetaData(a, b) end return end
@@ -257,18 +312,40 @@ if SERVER then
 
     -- cadastro de itens
     GardenItems = {}
-    function GardenItems:AddItem(nome, def) itemCache[nome] = def return ui('RegisterItems', { [nome] = def }) ~= false end
-    function GardenItems:AddItems(tab) for k, v in pairs(tab or {}) do itemCache[k] = v end return ui('RegisterItems', tab) ~= false end
+    function GardenItems:AddItem(nome, def)
+        itemCache[nome] = def
+        return resultOk(ui('RegisterItems', { [nome] = def }))
+    end
+    function GardenItems:AddItems(tab)
+        for k, v in pairs(tab or {}) do itemCache[k] = v end
+        return resultOk(ui('RegisterItems', tab))
+    end
     function GardenItems:UpdateItem(nome, def) return GardenItems:AddItem(nome, def) end
     function GardenItems:RemoveItem(nome) itemCache[nome] = nil return true end
 
     -- inventário (mesmos nomes do rsg-inventory)
     GardenInv = {}
+    local function isStash(id) return tostring(id or ''):sub(1, 6) == 'stash:' end
+    local function stashId(id)
+        id = tostring(id)
+        return isStash(id) and id or ('stash:' .. id)
+    end
+    local function stashName(id) return tostring(id):sub(1, 6) == 'stash:' and tostring(id):sub(7) or tostring(id) end
+    local function inventoryFor(src)
+        if type(src) == 'number' then return itensDe(src) end
+        return GardenInv:GetInventory(src) or {}
+    end
     local function soma(src, nomes)
-        local itens, tot = itensDe(src), 0
-        local set = {}
-        if type(nomes) == 'table' then for _, n in ipairs(nomes) do set[n] = true end else set[nomes] = true end
-        for _, it in pairs(itens) do if set[it.name] then tot = tot + (it.amount or 0) end end
+        if not nomes then return 0 end
+        local tot, set = 0, {}
+        if type(nomes) == 'table' then
+            for k, v in pairs(nomes) do set[type(k) == 'number' and v or k] = true end
+        else
+            set[nomes] = true
+        end
+        for _, it in pairs(inventoryFor(src)) do
+            if set[it.name] then tot = tot + (it.amount or it.count or 0) end
+        end
         return tot
     end
     function GardenInv:GetItemCount(src, nomes) return soma(src, nomes) end
@@ -278,84 +355,142 @@ if SERVER then
             for n, q in pairs(nomes) do if soma(src, n) < (tonumber(q) or 1) then return false end end
             return true
         end
-        if type(nomes) == 'table' then for _, n in ipairs(nomes) do if soma(src, n) < qtd then return false end end return true end
+        if type(nomes) == 'table' then
+            for _, n in ipairs(nomes) do if soma(src, n) < qtd then return false end end
+            return true
+        end
         return soma(src, nomes) >= qtd
     end
-    function GardenInv:GetItemsByName(src, nome) local r = {} for _, it in pairs(itensDe(src)) do if it.name == nome then r[#r + 1] = it end end return r end
-    function GardenInv:GetItemByName(src, nome) for _, it in pairs(itensDe(src)) do if it.name == nome then return it end end return nil end
-    function GardenInv:GetItemBySlot(src, slot) return itensDe(src)[tonumber(slot)] end
+    function GardenInv:GetItemsByName(src, nome)
+        local r = {}
+        for _, it in pairs(inventoryFor(src)) do if it.name == nome then r[#r + 1] = it end end
+        return r
+    end
+    function GardenInv:GetItemByName(src, nome)
+        for _, it in pairs(inventoryFor(src)) do if it.name == nome then return it end end
+        return nil
+    end
+    function GardenInv:GetItemBySlot(src, slot)
+        slot = tonumber(slot)
+        for key, item in pairs(inventoryFor(src)) do
+            if item.slot == slot or key == slot then return item end
+        end
+        return nil
+    end
     function GardenInv:GetInventory(id)
         if type(id) == 'number' then return itensDe(id) end
         if GardenFW == 'vorp' then
-            local ok, r = pcall(function() return exports[VINV]:getCustomInventoryItems(id) end)
-            return ok and r or {}
+            if not isStash(id) then return {} end
+            local ok, items = pcall(function() return exports[VINV]:getCustomInventoryItems(stashName(id)) end)
+            return ok and normalizeVorpList(items) or {}
         end
-        return ui('GetItems', 'stash:' .. tostring(id)) or {}
+        -- Player records and stash records have different ids. Never turn a
+        -- citizen/license id into a stash id implicitly.
+        return ui('GetItems', tostring(id)) or {}
     end
     function GardenInv:CanAddItem(src, nome, qtd)
-        if GardenFW == 'vorp' then
-            local ok, r = pcall(function() return exports[VINV]:canCarryItem(src, nome, tonumber(qtd) or 1) end)
-            if ok and r ~= nil then return r end
+        if GardenFW == 'vorp' and type(src) == 'number' then
+            local ok, result = pcall(function() return exports[VINV]:canCarryItem(src, nome, tonumber(qtd) or 1) end)
+            return ok and result == true
         end
         return true
     end
     function GardenInv:AddItem(src, nome, qtd, slot, info, motivo)
         qtd = tonumber(qtd) or 1
-        if type(src) ~= 'number' then return ui('AddItem', 'stash:' .. tostring(src), nome, qtd, info) end
-        if GardenFW == 'vorp' then
-            local ok, r = pcall(function() return exports[VINV]:addItem(src, nome, qtd, info or {}) end)
-            if not ok then print(('^1[%s]^7 vorp addItem falhou (%s): o item existe na tabela items?'):format(RES, nome)) return false end
-            return r ~= false
+        if qtd <= 0 then return false end
+        if type(src) ~= 'number' then
+            if GardenFW == 'standalone' then
+                return resultOk(ui('AddItem', tostring(src), nome, qtd, info))
+            end
+            -- VORP's addItemsToCustomInventory requires a character owner in
+            -- addition to the stash id. A bare stash id cannot supply it;
+            -- fail explicitly rather than calling a nonexistent export or
+            -- writing to the player's inventory by mistake.
+            return false
         end
-        return ui('AddItem', idDe(src), nome, qtd, info) ~= false
+        if GardenFW == 'vorp' then
+            local ok, result = pcall(function() return exports[VINV]:addItem(src, nome, qtd, info or {}) end)
+            return ok and resultOk(result)
+        end
+        return resultOk(ui('AddItem', idDe(src), nome, qtd, info))
     end
     function GardenInv:RemoveItem(src, nome, qtd, slot, motivo)
         qtd = tonumber(qtd) or 1
-        if type(src) ~= 'number' then return ui('RemoveItem', 'stash:' .. tostring(src), nome, qtd, slot) ~= false end
+        if qtd <= 0 then return false end
+        if type(src) ~= 'number' then
+            if GardenFW == 'standalone' then
+                return resultOk(ui('RemoveItem', tostring(src), nome, qtd, slot))
+            end
+            if isStash(src) then
+                local ok, result = pcall(function()
+                    return exports[VINV]:removeItemFromCustomInventory(stashName(src), nome, qtd, tonumber(slot))
+                end)
+                return ok and resultOk(result)
+            end
+            return false
+        end
         if GardenFW == 'vorp' then
             if slot then
-                local it = itensDe(src)[tonumber(slot)]
-                if it and it.name == nome and it.id then
-                    local ok = pcall(function() exports[VINV]:subItemID(src, it.id) end)
-                    if ok then return true end
+                local it = GardenInv:GetItemBySlot(src, slot)
+                if it and it.name == nome then
+                    if qtd > (it.amount or it.count or 0) then return false end
+                    if it.id then
+                        local ok, result = pcall(function()
+                            return exports[VINV]:subItemID(src, it.id, nil, nil, qtd)
+                        end)
+                        return ok and resultOk(result)
+                    end
                 end
             end
             if soma(src, nome) < qtd then return false end
-            local ok, r = pcall(function() return exports[VINV]:subItem(src, nome, qtd) end)
-            return ok and r ~= false
+            local ok, result = pcall(function() return exports[VINV]:subItem(src, nome, qtd) end)
+            return ok and resultOk(result)
         end
-        return ui('RemoveItem', idDe(src), nome, qtd, slot) ~= false
+        return resultOk(ui('RemoveItem', idDe(src), nome, qtd, slot))
     end
     function GardenInv:SetItemData(src, nome, chave, valor, slot)
-        local it = slot and itensDe(src)[tonumber(slot)] or GardenInv:GetItemByName(src, nome)
-        if not it then return false end
-        local info = it.info or {}
+        local it = GardenInv:GetItemBySlot(src, slot) or GardenInv:GetItemByName(src, nome)
+        if not it or not it.id and GardenFW == 'vorp' then return false end
+        local info = type(it.info) == 'table' and it.info or {}
         if chave == 'info' and type(valor) == 'table' then info = valor else info[chave] = valor end
         if GardenFW == 'vorp' then
-            return pcall(function() exports[VINV]:setItemMetadata(src, it.id, info, 1) end)
+            local ok, result = pcall(function()
+                return exports[VINV]:setItemMetadata(src, it.id, info, it.amount or it.count or 1)
+            end)
+            return ok and resultOk(result)
         end
-        return ui('SetItemInfo', idDe(src), it.slot, info) ~= false
+        return resultOk(ui('SetItemInfo', idDe(src), it.slot, info))
     end
     function GardenInv:OpenInventory(src, id, dados)
         if GardenFW == 'vorp' and id then
             local d = dados or {}
-            pcall(function()
+            local ok, result = pcall(function()
                 if not exports[VINV]:isCustomInventoryRegistered(id) then
                     exports[VINV]:registerInventory({ id = id, name = d.label or id, limit = d.slots or d.maxweight or 50, acceptWeapons = true, shared = true, ignoreItemStackLimit = true })
                 end
-                exports[VINV]:openInventory(src, id)
+                return exports[VINV]:openInventory(src, id)
             end)
-            return
+            -- openInventory returns nil on its normal asynchronous path, but
+            -- an explicit false is a failure and must not be hidden by pcall.
+            return ok and result ~= false
         end
         Fn.Notify(src, GardenFW == 'standalone' and 'Inventário de baú precisa de RSG ou VORP / Stash needs RSG or VORP' or id, 'error')
+        return false
     end
     function GardenInv:OpenInventoryById(src, alvo)
-        if GardenFW == 'vorp' then pcall(function() exports[VINV]:openPlayerInventory({ source = src, target = alvo }) end) end
+        if GardenFW == 'vorp' then
+            local ok, result = pcall(function() return exports[VINV]:openPlayerInventory({ source = src, target = alvo }) end)
+            return ok and resultOk(result)
+        end
+        return false
     end
     function GardenInv:SaveStash() return true end
     function GardenInv:ClearStash(id)
-        if GardenFW == 'vorp' then pcall(function() exports[VINV]:deleteCustomInventory(id) end) return true end
-        return ui('ClearItems', 'stash:' .. tostring(id))
+        if GardenFW == 'vorp' then
+            local ok, result = pcall(function() return exports[VINV]:deleteCustomInventory(stashName(id)) end)
+            return ok and resultOk(result)
+        end
+        return resultOk(ui('ClearItems', stashId(id)))
     end
 
     -- dados do jogador para o cliente deste recurso
@@ -387,12 +522,18 @@ end
 -- ===========================================================================
 -- CLIENTE
 -- ===========================================================================
+local rsgGetPlayerData = GardenFW == 'rsg' and GardenCore and GardenCore.Functions and GardenCore.Functions.GetPlayerData or nil
 local cache, ultimo, pedindo = {}, 0, false
 local function guardar(pd)
     if type(pd) == 'table' then cache = pd GardenCore.PlayerData = pd end
 end
 -- forcar = espera a resposta (só nos momentos de entrada); sem forcar = atualiza em segundo plano
 local function atualizar(forcar)
+    if rsgGetPlayerData then
+        local ok, pd = pcall(rsgGetPlayerData)
+        if ok and type(pd) == 'table' then guardar(pd) end
+        return cache
+    end
     if not lib or not lib.callback then return cache end
     if forcar then
         ultimo = GetGameTimer()
@@ -419,7 +560,8 @@ function Fn.Notify(texto, tipo, dur)
     pcall(function() exports[UI]:notify({ description = texto, type = tipo or 'inform', duration = dur }) end)
 end
 function Fn.HasItem(nomes, qtd)
-    local pd = atualizar(false)
+    local pd = atualizar(false) or {}
+    pd.items = type(pd.items) == 'table' and pd.items or {}
     local tot, set = 0, {}
     if type(nomes) == 'table' then for _, n in ipairs(nomes) do set[n] = true end else set[nomes] = true end
     for _, it in pairs(pd.items or {}) do if set[it.name] then tot = tot + (it.amount or 0) end end
@@ -431,7 +573,7 @@ end
 GardenInv = setmetatable({}, { __index = function(t, k)
     local f
     if k == 'HasItem' then f = function(_, n, q) return Fn.HasItem(n, q) end
-    elseif k == 'GetItemCount' then f = function(_, n) local tot, pd = 0, atualizar(false) for _, it in pairs(pd.items or {}) do if it.name == n then tot = tot + (it.amount or 0) end end return tot end
+    elseif k == 'GetItemCount' then f = function(_, n) local tot, pd = 0, atualizar(false) or {} for _, it in pairs(pd.items or {}) do if it.name == n then tot = tot + (it.amount or it.count or 0) end end return tot end
     else f = function() return nil end end
     rawset(t, k, f) return f
 end })

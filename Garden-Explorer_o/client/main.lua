@@ -148,8 +148,9 @@ CreateThread(function()
         if S.ready and #S.marks > 0 then
             local c = GetEntityCoords(PlayerPedId())
             for _, m in ipairs(S.marks) do
-                if not S.found[m.id] and #(c - vector3(m.x, m.y, m.z)) <= (m.radius or 25.0) then
-                    S.found[m.id] = true
+                if not S.found[tostring(m.id)] and #(c - vector3(m.x, m.y, m.z)) <= (m.radius or 25.0) then
+                    -- The server confirms proximity and grants the reward before
+                    -- exp:found marks this point as discovered locally.
                     TriggerServerEvent('exp:discover', m.id)
                 end
             end
@@ -157,7 +158,7 @@ CreateThread(function()
     end
 end)
 RegisterNetEvent('exp:found', function(id, name)
-    S.found[id] = true
+    S.found[tostring(id)] = true
     if Config.DiscoverySound then
         pcall(function() Citizen.InvokeNative(0x67C540AA08E4A6F5, 'Mission_Pass_Notify', 'Ledger_Sounds', true, 0) end)
     end
@@ -175,9 +176,9 @@ RegisterNetEvent('exp:data', function(d)
     S.cells, S.cellCount = {}, 0
     for k, v in pairs(d.cells or {}) do S.cells[k] = v S.cellCount = S.cellCount + 1 end
     S.found, S.districts, S.towns = {}, {}, {}
-    for _, id in ipairs(d.found or {}) do S.found[id] = true end
-    for k in pairs(d.districts or {}) do S.districts[k] = true end
-    for k in pairs(d.towns or {}) do S.towns[k] = true end
+    for _, id in ipairs(d.found or {}) do S.found[tostring(id)] = (d.foundAt and d.foundAt[id]) or true end
+    for k, v in pairs(d.districts or {}) do S.districts[k] = v end
+    for k, v in pairs(d.towns or {}) do S.towns[k] = v end
     setWorld(d)
     if d.coreReveals then print('[Garden-Explorer] ' .. T('warn_core')) end
     CreateThread(function() applyAll(true) end)
