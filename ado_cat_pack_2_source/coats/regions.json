@@ -1,0 +1,60 @@
+{
+  "regions_fraction": {
+    "body_island": [
+      0.0,
+      0.0,
+      1.0,
+      0.5
+    ],
+    "legs_island_a": [
+      0.03,
+      0.5,
+      0.45,
+      1.0
+    ],
+    "legs_island_b": [
+      0.33,
+      0.54,
+      0.76,
+      1.0
+    ],
+    "head_island": [
+      0.55,
+      0.48,
+      1.0,
+      0.94
+    ],
+    "tail_strip": [
+      0.0,
+      0.42,
+      0.1,
+      1.0
+    ],
+    "paw_pad_l": [
+      0.175,
+      0.285,
+      0.265,
+      0.375
+    ],
+    "paw_pad_r": [
+      0.775,
+      0.235,
+      0.865,
+      0.325
+    ],
+    "nose": [
+      0.965,
+      0.625,
+      1.0,
+      0.675
+    ],
+    "eye_socket": [
+      0.865,
+      0.58,
+      0.915,
+      0.63
+    ]
+  },
+  "atlas_size": 512,
+  "note": "Estimated from decoded vanilla atlas; tune after live look."
+}

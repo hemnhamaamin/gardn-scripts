@@ -1,0 +1,10 @@
+path,type,bytes,sha256,baseline,state
+stream/ado_cat2_bed.ytd,RSC8 texture dictionary (YTD v2),50262,ee99dafc9ccdde9ac3fabdfb686c37635f514d3e8ff7b1695d859c07e0924ef3,NEW,PASS
+stream/ado_cat2_bowl.ytd,RSC8 texture dictionary (YTD v2),75598,2a26c63d348e61290ec5c1e5965ce04da1b5f73470e8d2e32819cf63d95628a1,NEW,PASS
+stream/ado_cat2_coats.ytd,RSC8 texture dictionary (YTD v2),1431582,e8a4f62ea965f3ffd400cde8b32aca11dceed5bcd6af5f839a6d56f8489a6729,NEW,PASS
+stream/ado_cat2_post.ytd,RSC8 texture dictionary (YTD v2),74764,6050f874b17b988a0693e22e2677398ca3acbac5a53f3c5f2fb078f752a01651,NEW,PASS
+stream/a_c_cat_01.ymt,PED_METADATA_FILE (PSO/Meta binaries),0,,NEW,"BLOCKED (missing, documented)"
+stream/ado_cat2.ytyp,DLC archetypes (Meta),0,,NEW,"BLOCKED (missing, documented)"
+stream/ado_cat2_bowl.ydr,prop drawable (RSC8),0,,NEW,"BLOCKED (missing, documented)"
+stream/ado_cat2_post.ydr,prop drawable (RSC8),0,,NEW,"BLOCKED (missing, documented)"
+stream/ado_cat2_bed.ydr,prop drawable (RSC8),0,,NEW,"BLOCKED (missing, documented)"
