@@ -11,7 +11,7 @@ versão de pelo curto e pelo longo — mais três objetos colocáveis
 > está pronto e o que não está. Nada abaixo está marcado como "verificado
 > no servidor" até o dono testar em um servidor RedM build 1491.
 
-## Status (build offline, sem teste ao vivo ainda)
+## Status (build offline; teste ao vivo parcial em 2026-12-30)
 
 | Parte | Estado | Evidência |
 |---|---|---|
@@ -20,13 +20,17 @@ versão de pelo curto e pelo longo — mais três objetos colocáveis
 | Malhas dos objetos (fonte) | **CONSTRUÍDO (fonte)** | OBJ + PNG editáveis em `ado_cat_pack_2_source/props/` nos tamanhos especificados |
 | Metadados de outfit (XML fonte, 3 vanilla + 12 novos) | **CONSTRUÍDO (fonte)** | `ado_cat_pack_2_source/meta/a_c_cat_01.ymt.xml`, gerado a partir do template vanilla exportado pelo dono; outfits vanilla 0–2 preservados |
 | Metadados de outfit (**binário `.ymt`**) | **BLOQUEADO** | Ver "Status da construção — o que está bloqueado e por quê" |
-| Binários dos objetos (`.ydr`, `.ytyp`) | **BLOQUEADO** | Mesma seção |
-| Carregamento standalone no RedM | **CARREGA (testado pelo dono, b1491)** | O recurso carrega e o `a_c_cat_01` surge; precisa da linha `rdr3_warning` no manifesto (corrigido na v2.0.1 — apague cópias antigas sem ela). Os índices 3–14 ficam inertes até o `.ymt` compilado ser registrado (BLOQUEADO acima); o comportamento em jogo das 12 pelagens é **PENDENTE AO VIVO** |
+| Binários dos objetos (`.ydr`, `.ytyp`) | **CONCLUÍDO (integrado)** | `.ydr` compilados (RSC8 v162), conjuntos `.ytd` de quatro mapas e um `.ytyp` em XML bruto integrados de `hemnhamaamin/ado-cat-pack-2` e reverificados offline; arquétipos registrados via `DLC_ITYP_REQUEST`. Spawn ao vivo **PENDENTE AO VIVO**; objetos sem colisão por design |
+| Carregamento standalone no RedM | **CARREGA (testado pelo dono, b1491)** | O recurso carrega e o `a_c_cat_01` surge; precisa da linha `rdr3_warning` no manifesto (corrigido na v2.0.1 — apague cópias antigas sem ela). Os índices 3–14 ficam inertes até o `.ymt` compilado ser registrado (BLOQUEADO acima); os arquétipos dos objetos estão registrados (spawn ao vivo **PENDENTE AO VIVO**); o comportamento em jogo das 12 pelagens é **PENDENTE AO VIVO** |
 | Coexistência com o Cat Pack 1 v1.0.2 | **NÃO TESTADO** | O Cat Pack 1 não está neste repositório; procedimento abaixo |
 | Recurso de teste (`/adocat …`) | **CONSTRUÍDO (código)** | Lua com sintaxe verificada; comportamento em jogo **PENDENTE AO VIVO** |
 
 ## Instalação (standalone)
 
+0. Se uma cópia antiga já estiver instalada (ex.: pasta duplicada como
+   `ado_cat_pack_2 (1)`), apague-a primeiro — mantenha exatamente uma
+   cópia. Cópias antigas não têm a linha `rdr3_warning` e falham ao
+   carregar no RedM atual.
 1. Copie a pasta `ado_cat_pack_2` para a sua pasta de recursos.
 2. No `server.cfg`, adicione exatamente:
    ```
@@ -159,9 +163,9 @@ este tester criou.
 
 | Objeto | Tamanho (malha fonte) | Textura na versão | Status do binário |
 |---|---|---|---|
-| `ado_cat2_bowl` | Ø 18,2 cm × 5,2 cm, interior oco real | `stream/ado_cat2_bowl.ytd` (`ado_cat2_bowl_ab`) | `.ydr`/`.ytyp` **BLOQUEADO** (etapa de exportação) |
-| `ado_cat2_post` | base quadrada 36 cm × 58 cm de altura, poste com corda de sisal | `stream/ado_cat2_post.ytd` (`ado_cat2_post_ab`) | `.ydr`/`.ytyp` **BLOQUEADO** |
-| `ado_cat2_bed` | almofada oval 56 × 43 × 11 cm, borda elevada, centro afundado | `stream/ado_cat2_bed.ytd` (`ado_cat2_bed_ab`) | `.ydr`/`.ytyp` **BLOQUEADO** |
+| `ado_cat2_bowl` | Ø 18,2 cm × 5,2 cm, interior oco real | `stream/ado_cat2_bowl.ytd` (`ado_cat2_bowl_ab`) | `.ydr` + arquétipo **CONCLUÍDO** (integrado; spawn ao vivo PENDENTE AO VIVO) |
+| `ado_cat2_post` | base quadrada 36 cm × 58 cm de altura, poste com corda de sisal | `stream/ado_cat2_post.ytd` (`ado_cat2_post_ab`) | `.ydr` + arquétipo **CONCLUÍDO** (integrado; spawn ao vivo PENDENTE AO VIVO) |
+| `ado_cat2_bed` | almofada oval 56 × 43 × 11 cm, borda elevada, centro afundado | `stream/ado_cat2_bed.ytd` (`ado_cat2_bed_ab`) | `.ydr` + arquétipo **CONCLUÍDO** (integrado; spawn ao vivo PENDENTE AO VIVO) |
 
 As fontes editáveis (OBJ + PNG + limites) estão em
 `ado_cat_pack_2_source/props/`. Os objetos são independentes dos gatos e
@@ -196,11 +200,14 @@ aqui. Procedimento quando você testar:
 ## Status da construção — o que está bloqueado e por quê
 
 Última etapa concluída: **geração de texturas + compilação YTD RDR2 +
-verificação offline** (ver `checks/`). Restam duas etapas de exportação,
-ambas precisam de uma ferramenta que não existe no sandbox offline
+verificação offline** (ver `checks/`). Resta uma etapa de exportação — os metadados do ped
+(`.ymt`) — e ela precisa de uma ferramenta que não existe no sandbox offline
 (sem Rust/.NET, sem Blender/Sollumz, sem CodeWalker, e o proxy do sandbox
 bloqueia downloads de binários de releases — só repositórios-fonte são
-alcançáveis):
+alcançáveis). Os arquivos exatos a entregar, as opções de conjunto de
+texturas para o `.ymt` e o trecho de registro no manifesto estão em
+`ado_cat_pack_2_source/meta/MISSING_ASSETS.md`; o checklist de teste ao
+vivo do dono (build 1491) está em `ado_cat_pack_2_source/meta/CAT_TODO.md`:
 
 1. **`.ymt` binário (outfits).** Os binários-template exportados pelo
    dono (`mycat/6`, `mycat/7`) **não** seguem o layout de seções PSO
@@ -215,16 +222,9 @@ alcançáveis):
    `data_file 'PED_METADATA_FILE' 'stream/a_c_cat_01.ymt'` no
    `fxmanifest.lua`, depois regenere `checks/outfits.csv` a partir do
    arquivo compilado e atualize a tabela de índices acima.
-2. **`.ydr` dos objetos + `.ytyp` compartilhado.** Importe os OBJs de
-   `ado_cat_pack_2_source/props/` com Sollumz/CodeWalker, aplique as
-   texturas dos arquivos `.ytd` dos objetos, defina os pivôs no centro
-   do chão (já estão assim nas fontes), exporte `ado_cat2_bowl.ydr`,
-   `ado_cat2_post.ydr`, `ado_cat2_bed.ydr` e um `ado_cat2.ytyp`
-   registrando os três arquétipos; registre o ytyp com
-   `DLC_ITYP_REQUEST`. Confira pivô no chão, limites, orientação,
-   colisão e escala junto de um gato em uma mesma cena.
+2. **`.ydr` dos objetos + `.ytyp` compartilhado — CONCLUÍDO (v2.1.0).** Os drawables compilados (`ado_cat2_bowl/post/bed.ydr`, RSC8 v162), seus dicionários de textura de quatro mapas e o `ado_cat2_props.ytyp` (arquétipos em XML bruto, com limites tirados dos cabeçalhos dos `.ydr`) foram integrados do repositório `hemnhamaamin/ado-cat-pack-2` do dono e reverificados offline (`checks/`). Os arquétipos estão registrados com `DLC_ITYP_REQUEST`. Ressalvas: se um build rejeitar o `.ytyp` em XML bruto, abra-o no editor YTYP do CodeX/CodeWalker e salve um `.ytyp` compilado por cima; e os drawables **não têm colisão** (decorativos). Spawn ao vivo, pivô no chão, orientação e escala junto de um gato são **PENDENTES AO VIVO**.
 
-Até essas duas etapas serem feitas, não espere que `/adocat show` mude a
+Até a etapa do `.ymt` ser feita, não espere que `/adocat show` mude a
 pelagem de um gato no jogo (o conjunto vanilla de 3 outfits continua
 carregado), e não trate nenhuma captura de tela do Pack 1 como evidência
 deste pacote.
@@ -302,7 +302,7 @@ verbatim do cliente/servidor.
 ## Solução de problemas
 
 - **`/adocat` diz permissão negada** — conceda a ACE `adocat.test` (acima) e reinicie o recurso.
-- **O gato surge mas a pelagem não muda** — esperado até o `stream/a_c_cat_01.ymt` compilado ser registrado (ver Status da construção). O tester informa o índice solicitado; a confirmação visual continua pendente.
+- **O gato surge mas a pelagem não muda** — esperado até o `stream/a_c_cat_01.ymt` compilado ser registrado (ver Status da construção). O tester e a export `ApplyAdoCat` agora informam a contagem real de presets de outfit do ped via `GetNumOutfitPresets`: `3` = só o conjunto vanilla carregado (sem `.ymt`), `15` = metadados ADO2 registrados. A confirmação visual é PENDENTE AO VIVO.
 - **O gato parece vanilla / fallback padrão** — mesma causa: nenhum metadado ADO2 compilado carregado ainda.
 - **Textura faltante (quadriculado/rosa)** — confirme que `ado_cat2_coats.ytd` está dentro de `ado_cat_pack_2/stream/` e que o recurso está iniciado antes de entrar; os nomes de textura no outfit devem coincidir exatamente com `checks/outfits.csv` (sem diferenciar maiúsculas).
 - **Dois pacotes de gatos iniciados juntos** — ver a seção de coexistência: só um registro `PED_METADATA_FILE` para `a_c_cat_01` pode estar ativo.

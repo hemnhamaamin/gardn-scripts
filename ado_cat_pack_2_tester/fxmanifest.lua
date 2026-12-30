@@ -6,7 +6,7 @@ lua54 'yes'
 name 'ado_cat_pack_2_tester'
 author 'ADO'
 description 'Permission-limited test helper for ado_cat_pack_2 (/adocat). Keep out of the production start path.'
-version '2.0.1'
+version '2.1.0'
 
 client_script 'client/main.lua'
 server_script 'server/main.lua'

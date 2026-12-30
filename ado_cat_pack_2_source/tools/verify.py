@@ -60,11 +60,8 @@ COAT_NAMES = {
     "tuxedo": ("Tuxedo", "Tuxedo"),
 }
 EXPECTED_MISSING = [
-    ("stream/a_c_cat_01.ymt", "PED_METADATA_FILE (PSO/Meta binaries)"),
-    ("stream/ado_cat2.ytyp", "DLC archetypes (Meta)"),
-    ("stream/ado_cat2_bowl.ydr", "prop drawable (RSC8)"),
-    ("stream/ado_cat2_post.ydr", "prop drawable (RSC8)"),
-    ("stream/ado_cat2_bed.ydr", "prop drawable (RSC8)"),
+    ("stream/a_c_cat_01.ymt", "PED_METADATA_FILE (PSO/Meta binary; "
+     "Option B drawables also need stream/a_c_cat_01.ydd)"),
 ]
 
 
@@ -99,16 +96,32 @@ def main():
                     exp_blocks = t["blocks"]
                     if exp_blocks * t["block"] < len(t["data"]):
                         state, detail = "FAIL", f"{t['name']} stored size too small"
-                # decode top mip of the first texture as a smoke test
+                # decode top mip of the first texture as a smoke test (BC1 only;
+                # BC3 top mips are not decoded offline)
                 t0 = parsed["textures"][0]
-                rows = decode_bc1(t0["data"], t0["width"], t0["height"])
-                vals = [p[0] + p[1] + p[2] for row in rows for p in row]
-                mean = sum(vals) / max(1, len(vals))
                 detail = (f"{parsed['count']} textures; first={t0['name']} "
-                          f"{t0['width']}x{t0['height']} fmt{t0['format']} levels={t0['levels']}; "
-                          f"top-mip channel-sum mean={mean:.1f}")
-                if mean < 1:
-                    state, detail = "FAIL", detail + " (decoded texture is black)"
+                          f"{t0['width']}x{t0['height']} fmt{t0['format']} levels={t0['levels']}")
+                if t0["format"] in (71, 72):  # DXGI BC1_UNORM / BC1_UNORM_SRGB
+                    rows = decode_bc1(t0["data"], t0["width"], t0["height"])
+                    vals = [p[0] + p[1] + p[2] for row in rows for p in row]
+                    mean = sum(vals) / max(1, len(vals))
+                    detail += f"; top-mip channel-sum mean={mean:.1f}"
+                    if mean < 1:
+                        state, detail = "FAIL", detail + " (decoded texture is black)"
+                else:
+                    detail += "; top mip not BC1 - decode skipped"
+            except Exception as exc:  # noqa: BLE001
+                state, detail = "FAIL", str(exc)
+        elif fn.endswith(".ydr") and blob[:4] == b"RSC8":
+            ftype = f"RSC8 drawable (YDR v{blob[4] | (blob[5] << 8)})"
+        elif fn.endswith(".ytyp"):
+            ftype = "archetype definitions (raw XML)"
+            try:
+                arch = ET.fromstring(blob).find("archetypes").findall("Item")
+                names = [it.findtext("name") for it in arch]
+                detail = f"{len(names)} archetypes: {', '.join(str(n) for n in names)}"
+                if not {"ado_cat2_bowl", "ado_cat2_post", "ado_cat2_bed"} <= set(names):
+                    state, detail = "FAIL", detail + " (expected prop archetypes missing)"
             except Exception as exc:  # noqa: BLE001
                 state, detail = "FAIL", str(exc)
         elif blob[:4] == b"RSC8":
@@ -227,6 +240,16 @@ def main():
               f"zip files={len(zip_files)} tree files={len(tree_files)} missing={missing} extra={extra} mismatch={mismatch}")
     else:
         check("ZIP audit vs tree", "BLOCKED", "ado_cat_pack_2.zip not yet built; rerun verify after packaging")
+
+    # --- Option B texture set (full 42-texture dictionary) -------------------
+    coats_b = ("salt", "bengal", "cinnamon", "ghost", "calico", "tuxedo")
+    expected_b = {f"ado_cat2_{c}_{s}" for c in coats_b
+                  for s in ("ab", "n", "ma", "iris", "cornea", "short_fur", "fluffy_fur")}
+    missing_b = sorted(expected_b - set(ytd_textures))
+    check("option B texture set in ado_cat2_cat.ytd",
+          "PASS" if not missing_b else "FAIL",
+          f"{len(expected_b) - len(missing_b)}/{len(expected_b)} expected textures present"
+          + (f"; missing={missing_b}" if missing_b else "; integrated from hemnhamaamin/ado-cat-pack-2"))
 
     # --- write CSVs + log ------------------------------------------------------
     with open(os.path.join(CHECKS, "stream_files.csv"), "w", newline="") as fh:

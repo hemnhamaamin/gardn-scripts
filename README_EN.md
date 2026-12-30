@@ -10,7 +10,7 @@ each in a short and a fluffy version — plus three placeable props
 > finished and what is not. Nothing below is marked "verified live" unless
 > the owner runs it on a RedM build 1491 server.
 
-## Status (offline build, no live test yet)
+## Status (offline build; partial live test 2026-12-30)
 
 | Part | State | Evidence |
 |---|---|---|
@@ -19,13 +19,16 @@ each in a short and a fluffy version — plus three placeable props
 | Prop meshes (source) | **BUILT (source)** | Editable OBJ + PNG in `ado_cat_pack_2_source/props/` at the specified sizes |
 | Outfit metadata (XML source, 3 vanilla + 12 new) | **BUILT (source)** | `ado_cat_pack_2_source/meta/a_c_cat_01.ymt.xml`, generated from the owner's exported vanilla template; vanilla outfits 0–2 preserved byte-for-byte at XML level |
 | Outfit metadata (**binary `.ymt`**) | **BLOCKED** | See "Build status — what is blocked and why" |
-| Prop binaries (`.ydr`, `.ytyp`) | **BLOCKED** | See same section |
-| Standalone load in RedM | **PENDING LIVE** | Manifest + streamed YTDs load harmlessly today; the 12 presets become selectable only with the compiled `.ymt` |
+| Prop binaries (`.ydr`, `.ytyp`) | **DONE (integrated)** | Compiled `.ydr` (RSC8 v162), four-map `.ytd` sets and a raw-XML `.ytyp` integrated from `hemnhamaamin/ado-cat-pack-2` and re-verified offline; archetypes registered via `DLC_ITYP_REQUEST`. Live spawn **PENDING LIVE**; props have no collision by design |
+| Standalone load in RedM | **LOADS (owner-tested, b1491)** | Resource loads and `a_c_cat_01` spawns; needs the `rdr3_warning` manifest line (fixed in v2.0.1 — delete older copies without it). Presets 3–14 stay inert until the compiled `.ymt` is registered (BLOCKED above); prop archetypes are registered (live spawn **PENDING LIVE**); the 12 coats become selectable only with the compiled `.ymt` (in-game behaviour **PENDING LIVE**) |
 | Cat Pack 1 v1.0.2 coexistence | **NOT TESTED** | Cat Pack 1 is not present in this repository; procedure below |
 | Tester resource (`/adocat …`) | **BUILT (code)** | Syntax-checked Lua; runtime behaviour **PENDING LIVE** |
 
 ## Install (standalone)
 
+0. If an older copy is already installed (e.g. a duplicate folder such as
+   `ado_cat_pack_2 (1)`), delete it first — keep exactly one copy. Older
+   copies lack the `rdr3_warning` line and fail to load on current RedM.
 1. Copy the `ado_cat_pack_2` folder into your resource folder.
 2. In `server.cfg` add exactly:
    ```
@@ -152,9 +155,9 @@ and cleanup on resource stop only ever delete entities this tester created.
 
 | Prop | Size (source mesh) | Texture in release | Binary status |
 |---|---|---|---|
-| `ado_cat2_bowl` | Ø 18.2 cm × 5.2 cm, real hollow interior | `stream/ado_cat2_bowl.ytd` (`ado_cat2_bowl_ab`) | `.ydr`/`.ytyp` **BLOCKED** (export step) |
-| `ado_cat2_post` | 36 cm square foot × 58 cm high, sisal-wrapped post | `stream/ado_cat2_post.ytd` (`ado_cat2_post_ab`) | `.ydr`/`.ytyp` **BLOCKED** |
-| `ado_cat2_bed` | 56 × 43 × 11 cm oval cushion, raised rim, central hollow | `stream/ado_cat2_bed.ytd` (`ado_cat2_bed_ab`) | `.ydr`/`.ytyp` **BLOCKED** |
+| `ado_cat2_bowl` | Ø 18.2 cm × 5.2 cm, real hollow interior | `stream/ado_cat2_bowl.ytd` (ab/nm/ma/mb) | `.ydr` + archetype **DONE** (integrated; live spawn PENDING LIVE) |
+| `ado_cat2_post` | 36 cm square foot × 58 cm high, sisal-wrapped post | `stream/ado_cat2_post.ytd` (ab/nm/ma/mb) | `.ydr` + archetype **DONE** (integrated; live spawn PENDING LIVE) |
+| `ado_cat2_bed` | 56 × 43 × 11 cm oval cushion, raised rim, central hollow | `stream/ado_cat2_bed.ytd` (ab/nm/ma/mb) | `.ydr` + archetype **DONE** (integrated; live spawn PENDING LIVE) |
 
 Editable sources (OBJ + PNG + bounds) are in
 `ado_cat_pack_2_source/props/`. Props are independent of the cats and of
@@ -188,10 +191,14 @@ Procedure when you test it:
 ## Build status — what is blocked and why
 
 Last successful stage: **texture generation + RDR2 YTD compilation +
-offline verification** (see `checks/`). Two export steps remain, both
-need a toolchain that is not available in the offline sandbox
+offline verification** (see `checks/`). One export step remains — the ped metadata
+`.ymt` — and it needs a toolchain that is not available in the offline sandbox
 (no Rust/.NET, no Blender/Sollumz, no CodeWalker, and the sandbox proxy
-blocks release-binary downloads — only source repositories are reachable):
+blocks release-binary downloads — only source repositories are reachable).
+The exact files to deliver, the texture-set options for the `.ymt`, and
+the manifest registration snippet are listed in
+`ado_cat_pack_2_source/meta/MISSING_ASSETS.md`; the owner's live-test
+checklist (build 1491) is `ado_cat_pack_2_source/meta/CAT_TODO.md`:
 
 1. **Binary `.ymt` (outfits).** The owner's exported template binaries
    (`mycat/6`, `mycat/7`) do **not** follow the standard PSO section
@@ -206,16 +213,18 @@ blocks release-binary downloads — only source repositories are reachable):
    `data_file 'PED_METADATA_FILE' 'stream/a_c_cat_01.ymt'` in
    `fxmanifest.lua`, then regenerate `checks/outfits.csv` from the
    compiled file and update the index table above.
-2. **Prop `.ydr` + shared `.ytyp`.** Import the OBJs in
-   `ado_cat_pack_2_source/props/` with Sollumz/CodeWalker, apply the
-   textures from the prop `.ytd` files, set pivots at floor centre
-   (already so in the sources), export `ado_cat2_bowl.ydr`,
-   `ado_cat2_post.ydr`, `ado_cat2_bed.ydr` and one
-   `ado_cat2.ytyp` registering the three archetypes; register the ytyp
-   with `DLC_ITYP_REQUEST`. Check ground pivot, bounds, orientation,
-   collision and scale against a cat in one scene.
+2. **Prop `.ydr` + shared `.ytyp` — DONE (v2.1.0).** Compiled drawables
+   (`ado_cat2_bowl/post/bed.ydr`, RSC8 v162), their four-map texture
+   dictionaries and `ado_cat2_props.ytyp` (raw-XML archetypes with bounds
+   taken from the `.ydr` headers) were integrated from the owner's
+   `hemnhamaamin/ado-cat-pack-2` repository and re-verified offline
+   (`checks/`). The archetypes are registered with `DLC_ITYP_REQUEST`.
+   Caveats: if a build rejects the raw-XML `.ytyp`, open it in CodeX/
+   CodeWalker's YTYP editor and save a compiled `.ytyp` over it; and the
+   drawables carry **no collision** (decorative). Live spawn, ground
+   pivot, orientation and scale against a cat are **PENDING LIVE**.
 
-Until those two steps are done, do not expect `/adocat show` to change a
+Until that step is done, do not expect `/adocat show` to change a
 cat's coat in game (the vanilla 3-outfit set is still loaded), and do not
 treat any screenshot of Pack 1 as evidence for this pack.
 

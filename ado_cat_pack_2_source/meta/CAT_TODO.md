@@ -1,77 +1,59 @@
 # ADO Cat Pack 2 — live test TODO (RedM b1491)
 
-Canonical checklist. Nothing here is ticked until it has actually been
-observed in game. Offline status: 9 PASS, 5 BLOCKED, 0 FAIL
-(`python3 ado_cat_pack_2_source/tools/verify.py`). The blocked items are
-the compiled binaries — see `MISSING_ASSETS.md` in this folder.
+Canonical checklist. Nothing is ticked until observed in game. Offline
+status lives in `ado_cat_pack_2/checks/inspection.log`
+(`python3 ado_cat_pack_2_source/tools/verify.py`).
 
-Already confirmed live by the owner (2026-12-30, copy under
-`resources/[hawk]/ado_cat_pack_2`):
+Already confirmed live by the owner (2026-12-30, RedM b1491):
 
-- [x] Resource loads (needs the `rdr3_warning` line — now in both
-      manifests, v2.0.1; remove any leftover copy that lacks it)
+- [x] Resource loads (needs `rdr3_warning` — in both manifests since
+      v2.0.1; delete older copies without it, e.g. `ado_cat_pack_2 (1)`)
 - [x] `a_c_cat_01` (`0x573201B8`) spawns; cats are vanilla outfits 0–2
 - [x] Preset indices 3–14 do nothing without the compiled `.ymt`
-      (expected — see below)
-- [x] `AddReplaceTexture` unavailable in this build; `AddTextureLayer`
-      returned `-1` for `ado_cat2_coats.ytd` textures — do not retry
-      either; the fix is metadata registration, not texture natives
+- [x] `AddReplaceTexture` unavailable; `AddTextureLayer` returned `-1`
+      for `ado_cat2_coats.ytd` textures — do not retry either
 
-## Compile & register the metadata
+Done offline since (v2.1.0):
 
-- [ ] Decide texture set: 12-albedo `ado_cat2_coats.ytd` (option A,
-      matches current XML — recommended first) or 42-texture
-      `ado_cat2_cat.ytd` (option B). Ship the `.ytd` the `.ymt` references.
-- [ ] If new drawables are introduced, export `stream/a_c_cat_01.ydd`
-      from vanilla with skeleton/weights preserved (short
-      `EIrDKDA_0x4EDA21A3`; fluffy `BuRZpAA_0xC6F111CB` + SLOD
-      `RgVWOBA_0xFFF69AE6`).
-- [ ] Compile `stream/a_c_cat_01.ymt` from `meta/a_c_cat_01.ymt.xml`
-      (vanilla 0–2 first, ADO2 appended 3–14).
-- [ ] Build `stream/ado_cat2.ytyp` (all three prop archetypes) from an
-      exported vanilla prop template (see `Garden-Teddy_o/stream/ath_teddy.ytyp`).
-- [ ] Export `stream/ado_cat2_bowl.ydr`, `ado_cat2_post.ydr`,
-      `ado_cat2_bed.ydr` from `props/` sources.
-- [ ] Register in `fxmanifest.lua`:
-      ```lua
-      files {
-          'stream/a_c_cat_01.ymt',
-          'stream/ado_cat2.ytyp',
-      }
-      data_file 'PED_METADATA_FILE' 'stream/a_c_cat_01.ymt'
-      data_file 'DLC_ITYP_REQUEST' 'stream/ado_cat2.ytyp'
-      ```
+- [x] Prop binaries found in `hemnhamaamin/ado-cat-pack-2` and integrated:
+      `ado_cat2_{bowl,post,bed}.ydr`, their four-map `.ytd`s, and
+      `ado_cat2_props.ytyp` registered via `DLC_ITYP_REQUEST`
+- [x] Full 42-texture `ado_cat2_cat.ytd` shipped (Option B set)
+- [x] Client uses documented 3-arg `EquipMetaPedOutfitPreset(ped, index,
+      false)` + ready wait + variation refresh; preset-count diagnostic
+      (`GetNumOutfitPresets`: 3 = vanilla only, 15 = ADO2 loaded)
+
+## Remaining: compile ped metadata (ONE file — see MISSING_ASSETS.md)
+
+- [ ] Option A (try first): in CodeX, Import XML on
+      `meta/a_c_cat_01.ymt.v6.xml` → binary `a_c_cat_01.ymt`; round-trip
+      check = 15 outfits. No new `.ydd` needed.
+- [ ] Option B (fallback): per `hemnhamaamin/ado-cat-pack-2` `docs/BUILD.md`
+      — 12 duplicated drawables → `a_c_cat_01.ydd` + presets merged into
+      `peds.ymt`/`ado_cat2_cat.ymt`; decode real indices, never guess.
+- [ ] Register: `files { 'stream/a_c_cat_01.ymt' }` +
+      `data_file 'PED_METADATA_FILE' 'stream/a_c_cat_01.ymt'`
 - [ ] Confirm only ONE resource registers `PED_METADATA_FILE` for
-      `a_c_cat_01` (merge Cat Pack 1 + 2 into one `.ymt` if both are used).
-- [ ] Verify compiled preset count/order matches the client table
-      (15 total; salt 3/4 … tuxedo 13/14). `/adocat show` now reports
-      the ped's real preset count via `GetNumOutfitPresets` — 3 with no
-      `.ymt`, 15 with it.
-
-## Client code (done in repo, verify live)
-
-- [ ] `EquipMetaPedOutfitPreset` is now called as `(ped, index, false)`
-      (documented 3-argument form; the earlier 2-argument call is fixed).
-      Confirm on b1491 that the 3-argument call takes effect.
-- [ ] Ready-to-render wait + variation refresh pair runs without errors.
-- [ ] No `/spawncat`, `/clearcats` or texture-overlay experiments in the
-      shipped copy — the repo client exposes only the `ApplyAdoCat`
-      export / `ado_cat_pack_2:apply` event. (The owner's `[hawk]` copy
-      had extras; use the repo copy as the baseline.)
+      `a_c_cat_01` (merge Cat Pack 1 + 2 into one `.ymt` if combined)
+- [ ] Upload the compiled `.ymt` (Drive) so it can be verified and baked
+      into the ZIPs — or drop it in `stream/` yourself and uncomment
 
 ## In-game verification
 
+- [ ] `/adocat show <key>` reports 15 presets (not 3)
 - [ ] All 12 keys apply: salt/bengal/cinnamon/ghost/calico/tuxedo ×
-      short/fluffy — colours, markings, paws, tail.
+      short/fluffy — colours, markings, paws, tail, eyes
 - [ ] Short vs fluffy is a real silhouette difference per pair (same cat,
-      same markings; fluffy reads bulkier, incl. SLOD at distance).
-- [ ] Eyes preserved (no texture clash on `_iris`/`_cornea` if option B).
-- [ ] Walk, run, sit, blink, tail animation intact (rig untouched).
-- [ ] Atlas region tuning: if markings land in wrong places, adjust
-      `coats/regions.json` mapping and rebuild the `.ytd`.
-- [ ] Spawn `ado_cat2_bowl`, `ado_cat2_post`, `ado_cat2_bed` — scale,
-      pivot at floor, collision, ground placement next to a cat.
-- [ ] Coexistence with Cat Pack 1 v1.0.2 per README procedure; ambient
-      (unscripted) cats still vanilla 0–2.
+      same markings; fluffy bulkier incl. SLOD at distance)
+- [ ] Walk, run, sit, blink, tail animation intact (rig untouched)
+- [ ] Atlas region tuning if markings land wrong: adjust
+      `coats/regions.json`, rebuild the `.ytd`
+- [ ] `/adocat props`: bowl/post/bed spawn — scale, pivot at floor,
+      orientation (no collision by design; cats may walk through)
+- [ ] If props don't spawn: the raw-XML `.ytyp` may be rejected — open
+      `ado_cat2_props.ytyp` in CodeX/CodeWalker's YTYP editor, save
+      compiled over it, retest
+- [ ] Coexistence with Cat Pack 1 v1.0.2 per README; ambient cats still
+      vanilla 0–2
 - [ ] Re-run `tools/verify.py`, rebuild both ZIPs, update
-      `checks/outfits.csv` from the compiled `.ymt`.
+      `checks/outfits.csv` from the compiled `.ymt`
