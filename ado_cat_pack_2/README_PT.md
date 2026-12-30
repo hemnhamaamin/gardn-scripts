@@ -21,7 +21,7 @@ versão de pelo curto e pelo longo — mais três objetos colocáveis
 | Metadados de outfit (XML fonte, 3 vanilla + 12 novos) | **CONSTRUÍDO (fonte)** | `ado_cat_pack_2_source/meta/a_c_cat_01.ymt.xml`, gerado a partir do template vanilla exportado pelo dono; outfits vanilla 0–2 preservados |
 | Metadados de outfit (**binário `.ymt`**) | **BLOQUEADO** | Ver "Status da construção — o que está bloqueado e por quê" |
 | Binários dos objetos (`.ydr`, `.ytyp`) | **BLOQUEADO** | Mesma seção |
-| Carregamento standalone no RedM | **PENDENTE AO VIVO** | O manifesto + YTDs carregam sem erro hoje; as 12 pelagens só ficam selecionáveis com o `.ymt` compilado |
+| Carregamento standalone no RedM | **CARREGA (testado pelo dono, b1491)** | O recurso carrega e o `a_c_cat_01` surge; precisa da linha `rdr3_warning` no manifesto (corrigido na v2.0.1 — apague cópias antigas sem ela). Os índices 3–14 ficam inertes até o `.ymt` compilado ser registrado (BLOQUEADO acima); o comportamento em jogo das 12 pelagens é **PENDENTE AO VIVO** |
 | Coexistência com o Cat Pack 1 v1.0.2 | **NÃO TESTADO** | O Cat Pack 1 não está neste repositório; procedimento abaixo |
 | Recurso de teste (`/adocat …`) | **CONSTRUÍDO (código)** | Lua com sintaxe verificada; comportamento em jogo **PENDENTE AO VIVO** |
 

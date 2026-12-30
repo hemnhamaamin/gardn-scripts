@@ -272,6 +272,10 @@ selection and coexistence are **PENDING LIVE** until observed in game.
 Leave every item unchecked until actually performed. On failure record:
 preset key, outfit ID, resource versions, time of day, nearby entities,
 exact repro steps, and the verbatim client/server error.
+(The working copy of this checklist, updated with the 2026-12-30 live
+findings — `rdr3_warning`, the 3-argument preset call, the preset-count
+diagnostic, single-`PED_METADATA_FILE` rule — is
+`ado_cat_pack_2_source/meta/CAT_TODO.md`.)
 
 - [ ] Before starting the resource, record the original cat presets and a sample of naturally spawned animals.
 - [ ] Start the standalone resource with no previous cat pack. Check logs for metadata, texture, rig, model and streaming errors.
@@ -288,7 +292,7 @@ exact repro steps, and the verbatim client/server error.
 ## Troubleshooting
 
 - **`/adocat` says permission denied** — grant the `adocat.test` ACE (above) and restart the resource.
-- **Cat spawns but coat does not change** — expected until the compiled `stream/a_c_cat_01.ymt` is registered (see Build status). The tester reports the requested index; visual confirmation is still pending.
+- **Cat spawns but coat does not change** — expected until the compiled `stream/a_c_cat_01.ymt` is registered (see Build status). The tester and the `ApplyAdoCat` export now report the ped's real outfit-preset count via `GetNumOutfitPresets`: `3` means only the vanilla set is loaded (no `.ymt` registered), `15` means the ADO2 metadata registered. Visual confirmation is PENDING LIVE.
 - **Cat looks vanilla / default fallback** — same cause: no compiled ADO2 metadata loaded yet.
 - **Missing texture (checkerboard/pink)** — confirm `ado_cat2_coats.ytd` is inside `ado_cat_pack_2/stream/` and the resource is started before joining; texture names in the outfit must match `checks/outfits.csv` exactly (case-insensitive).
 - **Two cat packs started together** — see the coexistence section: only one `PED_METADATA_FILE` registration for `a_c_cat_01` may be active.

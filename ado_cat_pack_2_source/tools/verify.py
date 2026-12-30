@@ -119,7 +119,7 @@ def main():
     for rel, what in EXPECTED_MISSING:
         if not os.path.exists(os.path.join(RES, rel)):
             check(f"expected file {rel}", "BLOCKED",
-                  f"{what} not compiled offline - see README build status")
+                  f"{what} not compiled offline - see meta/MISSING_ASSETS.md")
             stream_rows.append([rel, what, 0, "", "NEW", "BLOCKED (missing, documented)"])
 
     # --- outfit metadata XML: structure + cross-references -------------------
