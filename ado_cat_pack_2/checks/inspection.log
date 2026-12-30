@@ -1,0 +1,23 @@
+ADO2 offline verification
+commands: verify.py
+python: 3.11.2
+[PASS] stream file stream/ado_cat2_bed.ytd - 1 textures; first=ado_cat2_bed_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=292.6
+[PASS] stream file stream/ado_cat2_bowl.ytd - 1 textures; first=ado_cat2_bowl_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=615.8
+[PASS] stream file stream/ado_cat2_coats.ytd - 12 textures; first=a_c_cat_01_head_ado2_salt_short_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=329.7
+[PASS] stream file stream/ado_cat2_post.ytd - 1 textures; first=ado_cat2_post_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=338.9
+[BLOCKED] expected file stream/a_c_cat_01.ymt - PED_METADATA_FILE (PSO/Meta binaries) not compiled offline - see README build status
+[BLOCKED] expected file stream/ado_cat2.ytyp - DLC archetypes (Meta) not compiled offline - see README build status
+[BLOCKED] expected file stream/ado_cat2_bowl.ydr - prop drawable (RSC8) not compiled offline - see README build status
+[BLOCKED] expected file stream/ado_cat2_post.ydr - prop drawable (RSC8) not compiled offline - see README build status
+[BLOCKED] expected file stream/ado_cat2_bed.ydr - prop drawable (RSC8) not compiled offline - see README build status
+[PASS] meta XML parses - 15 outfits
+[PASS] outfit cross-references - 15 outfits (3 vanilla + 12 ADO2); all ADO2 albedos present in ado_cat2_coats.ytd
+[PASS] rig/materials decoded - 5 drawables, 160 bones, 81 texture bindings
+[PASS] Lua syntax - parsed with luaparser (CFX runtime globals not executed)
+[PASS] ZIP audit vs tree - zip files=8 tree files=8 missing=[] extra=[] mismatch=[]
+
+summary:
+  PASS: 9 (stream file stream/ado_cat2_bed.ytd; stream file stream/ado_cat2_bowl.ytd; stream file stream/ado_cat2_coats.ytd; stream file stream/ado_cat2_post.ytd; meta XML parses; outfit cross-references; rig/materials decoded; Lua syntax; ZIP audit vs tree)
+  BLOCKED: 5 (expected file stream/a_c_cat_01.ymt; expected file stream/ado_cat2.ytyp; expected file stream/ado_cat2_bowl.ydr; expected file stream/ado_cat2_post.ydr; expected file stream/ado_cat2_bed.ydr)
+offline checks prove structure/references only; motion, rendering,
+outfit selection and coexistence remain PENDING LIVE.

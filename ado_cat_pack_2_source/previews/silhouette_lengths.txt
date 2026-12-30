@@ -1,0 +1,6 @@
+Top row (side view, length x height m), bottom row (front view, width x height m).
+Left to right: EIrDKDA (short candidate), dQvNnCA (middle), BuRZpAA (fluffy candidate).
+EIrDKDA: side (np.float64(0.8634032999999999), np.float64(0.42687989000000004))  front (np.float64(0.15039062), np.float64(0.42687989000000004))
+dQvNnCA: side (np.float64(0.8625488400000001), np.float64(0.42687989000000004))  front (np.float64(0.153076172), np.float64(0.42687989000000004))
+BuRZpAA: side (np.float64(0.8625488400000001), np.float64(0.42687989000000004))  front (np.float64(0.1550293), np.float64(0.42687989000000004))
+Front widths: EIrDKDA=0.1504m, dQvNnCA=0.1531m, BuRZpAA=0.1550m

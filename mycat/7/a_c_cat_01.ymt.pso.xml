@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetaPed>
+ <outfits itemType="MetaPedOutfit">
+  <Item>
+   <name />
+   <ethnicity />
+   <slodDwd />
+   <voiceGroup />
+   <damagePack />
+   <goreType />
+   <scale value="0" />
+   <cutsceneScale value="1" />
+   <scaleRandomOffset value="0" />
+   <coatShine value="0" />
+   <coatShineBase value="0" />
+   <coatShineMin value="0" />
+   <coatShineMax value="1" />
+   <eyeRedness value="0" />
+   <removeLimbBone>ID_INVALID</removeLimbBone>
+   <fullOutfit value="True" />
+   <priorityLoad value="True" />
+   <preStream value="True" />
+   <assets />
+   <explicitAssets itemType="MetaPedDefExplicitAsset">
+    <Item>
+     <drawable>EIrDKDA_0x4EDA21A3</drawable>
+     <albedo>a_c_cat_01_head_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_head_000_c0_000_nm</normal>
+     <material>RDEMlXA_0x3AC11D65</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>TzTWdGA_0xCC8D3D37</drawable>
+     <albedo>a_c_cat_01_task_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_task_000_c0_000_nm</normal>
+     <material>lXJkxuA_0x29967B62</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>FeQjTEA_0x477D98C6</drawable>
+     <albedo>a_c_cat_01_teef_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_teef_000_c0_000_nm</normal>
+     <material>ZSWaInA_0xF2366BCC</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+   </explicitAssets>
+   <expressions />
+   <subOutfits />
+   <variations />
+   <tags />
+   <shopItems />
+  </Item>
+  <Item>
+   <name />
+   <ethnicity />
+   <slodDwd>nCVrsQA_0x118A3E0D</slodDwd>
+   <voiceGroup />
+   <damagePack />
+   <goreType />
+   <scale value="0" />
+   <cutsceneScale value="1" />
+   <scaleRandomOffset value="0" />
+   <coatShine value="0" />
+   <coatShineBase value="0" />
+   <coatShineMin value="0" />
+   <coatShineMax value="1" />
+   <eyeRedness value="0" />
+   <removeLimbBone>ID_INVALID</removeLimbBone>
+   <fullOutfit value="True" />
+   <priorityLoad value="True" />
+   <preStream value="True" />
+   <assets />
+   <explicitAssets itemType="MetaPedDefExplicitAsset">
+    <Item>
+     <drawable>dQvNnCA_0xF4156C13</drawable>
+     <albedo>a_c_cat_01_head_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_head_000_c0_000_nm</normal>
+     <material>RDEMlXA_0x3AC11D65</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>TzTWdGA_0xCC8D3D37</drawable>
+     <albedo>a_c_cat_01_task_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_task_000_c0_000_nm</normal>
+     <material>lXJkxuA_0x29967B62</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>FeQjTEA_0x477D98C6</drawable>
+     <albedo>a_c_cat_01_teef_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_teef_000_c0_000_nm</normal>
+     <material>ZSWaInA_0xF2366BCC</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+   </explicitAssets>
+   <expressions />
+   <subOutfits />
+   <variations />
+   <tags />
+   <shopItems />
+  </Item>
+  <Item>
+   <name />
+   <ethnicity />
+   <slodDwd>RgVWOBA_0xFFF69AE6</slodDwd>
+   <voiceGroup />
+   <damagePack />
+   <goreType />
+   <scale value="0" />
+   <cutsceneScale value="1" />
+   <scaleRandomOffset value="0" />
+   <coatShine value="0" />
+   <coatShineBase value="0" />
+   <coatShineMin value="0" />
+   <coatShineMax value="1" />
+   <eyeRedness value="0" />
+   <removeLimbBone>ID_INVALID</removeLimbBone>
+   <fullOutfit value="True" />
+   <priorityLoad value="True" />
+   <preStream value="True" />
+   <assets />
+   <explicitAssets itemType="MetaPedDefExplicitAsset">
+    <Item>
+     <drawable>BuRZpAA_0xC6F111CB</drawable>
+     <albedo>a_c_cat_01_head_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_head_000_c0_000_nm</normal>
+     <material>RDEMlXA_0x3AC11D65</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>TzTWdGA_0xCC8D3D37</drawable>
+     <albedo>a_c_cat_01_task_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_task_000_c0_000_nm</normal>
+     <material>lXJkxuA_0x29967B62</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+    <Item>
+     <drawable>FeQjTEA_0x477D98C6</drawable>
+     <albedo>a_c_cat_01_teef_000_c0_000_ab</albedo>
+     <normal>a_c_cat_01_teef_000_c0_000_nm</normal>
+     <material>ZSWaInA_0xF2366BCC</material>
+     <palette />
+     <tint0 value="255" />
+     <tint1 value="255" />
+     <tint2 value="255" />
+     <probability value="255" />
+    </Item>
+   </explicitAssets>
+   <expressions />
+   <subOutfits />
+   <variations />
+   <tags />
+   <shopItems />
+  </Item>
+ </outfits>
+ <voiceGroup />
+ <pulverizeVfx />
+ <goreType />
+ <type>MPT_ANIMAL</type>
+ <version value="4" />
+ <allowRandomExpressions value="True" />
+</MetaPed>

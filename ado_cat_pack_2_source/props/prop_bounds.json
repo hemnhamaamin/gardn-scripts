@@ -1,0 +1,26 @@
+{
+  "ado_cat2_bowl": {
+    "size_m": [
+      0.182,
+      0.182,
+      0.052
+    ],
+    "pivot": "floor_centre"
+  },
+  "ado_cat2_post": {
+    "size_m": [
+      0.36,
+      0.36,
+      0.58
+    ],
+    "pivot": "floor_centre"
+  },
+  "ado_cat2_bed": {
+    "size_m": [
+      0.56,
+      0.43,
+      0.11
+    ],
+    "pivot": "floor_centre"
+  }
+}

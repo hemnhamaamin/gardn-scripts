@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RDR2TextureDictionary version="1">
+ <Textures>
+  <Item>
+   <Name>a_c_cat_01_task_000_c0_000_ab</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_task_000_c0_000_mb</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_head_000_c0_000_nm</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_task_000_c0_000_ma</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_head_000_c0_000_mb</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_teef_000_c0_000_ma</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_teef_000_c0_000_ab</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_head_000_c0_000_ma</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_teef_000_c0_000_mb</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_task_000_c0_000_nm</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_head_000_c0_000_ab</Name>
+   <Flags value="402685954" />
+  </Item>
+  <Item>
+   <Name>a_c_cat_01_teef_000_c0_000_nm</Name>
+   <Flags value="402685954" />
+  </Item>
+ </Textures>
+</RDR2TextureDictionary>
