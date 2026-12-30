@@ -1,11 +1,12 @@
 fx_version 'cerulean'
 game 'rdr3'
+rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'
 lua54 'yes'
 
 name 'ado_cat_pack_2'
 author 'ADO'
 description 'ADO Cat Pack 2 - twelve coat presets for the a_c_cat_01 domestic cat (standalone).'
-version '2.0.0'
+version '2.0.1'
 
 client_script 'client/main.lua'
 

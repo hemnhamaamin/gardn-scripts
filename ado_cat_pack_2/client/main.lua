@@ -12,7 +12,15 @@
 -- holds the vanilla 3-outfit set and out-of-range presets will not take
 -- effect. See README_EN.md. Live verification is PENDING (owner, b1491).
 
-local OUTFIT_PRESET_NATIVE = 0x77FF8D35EEC6BBC4 -- _EQUIP_META_PED_OUTFIT_PRESET (research lead, verify live)
+-- Native signatures are the documented 3-argument EquipMetaPedOutfitPreset
+-- (ped, presetId, p2) with p2=false in every public example, followed by the
+-- variation-refresh pair and a bounded IsPedReadyToRender wait. All three are
+-- PENDING LIVE confirmation on b1491 for cats (horses/players are documented).
+local OUTFIT_PRESET_NATIVE = 0x77FF8D35EEC6BBC4 -- EquipMetaPedOutfitPreset(ped, index, p2)
+local READY_TO_RENDER_NATIVE = 0xA0BC8FAED8CFEB3C -- IsPedReadyToRender(ped)
+local GET_NUM_PRESETS_NATIVE = 0x10C70A515BC03707 -- GetNumOutfitPresets(ped) (diagnostic)
+local REFRESH_VARIATION_A = 0xAAB86462966168CE -- pattern/palette refresh
+local REFRESH_VARIATION_B = 0xCC8CA3E88256E58F -- UpdatePedVariation
 local CAT_MODEL_NAME = 'a_c_cat_01'
 local CAT_MODEL_HASH = 0x573201B8 -- joaat('a_c_cat_01'), decoded offline from the ped list
 
@@ -42,12 +50,35 @@ local function applyPreset(ped, key)
     if not preset then
         return false, ('unknown ADO cat key: %s'):format(tostring(key))
     end
+    -- Diagnostic only: if the compiled .ymt is not registered the game still
+    -- reports the vanilla 3 presets and every ADO2 index (>=3) would no-op.
+    local okCount, numPresets = pcall(function()
+        return Citizen.InvokeNative(GET_NUM_PRESETS_NATIVE, ped)
+    end)
+    if okCount and type(numPresets) == 'number' and numPresets >= 1 and numPresets <= preset.index then
+        return false, ('ped reports only %d outfit presets; index %d needs the compiled stream/a_c_cat_01.ymt registered')
+            :format(numPresets, preset.index)
+    end
     local ok, result = pcall(function()
-        return Citizen.InvokeNative(OUTFIT_PRESET_NATIVE, ped, preset.index)
+        return Citizen.InvokeNative(OUTFIT_PRESET_NATIVE, ped, preset.index, false)
     end)
     if not ok then
         return false, ('outfit preset native failed: %s'):format(tostring(result))
     end
+    -- Bounded ready-to-render wait (documented pattern for freshly spawned
+    -- peds), then the variation refresh pair.
+    local deadline = GetGameTimer() + 5000
+    while GetGameTimer() < deadline do
+        local readyOk, ready = pcall(function()
+            return Citizen.InvokeNative(READY_TO_RENDER_NATIVE, ped)
+        end)
+        if readyOk and ready then break end
+        Citizen.Wait(50)
+    end
+    pcall(function()
+        Citizen.InvokeNative(REFRESH_VARIATION_A, ped, true)
+        Citizen.InvokeNative(REFRESH_VARIATION_B, ped, false, true, true, true, false)
+    end)
     -- give the variation refresh a moment to settle before callers screenshot
     Citizen.Wait(350)
     return true, preset

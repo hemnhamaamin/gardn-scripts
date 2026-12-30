@@ -5,11 +5,11 @@ python: 3.11.2
 [PASS] stream file stream/ado_cat2_bowl.ytd - 1 textures; first=ado_cat2_bowl_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=615.8
 [PASS] stream file stream/ado_cat2_coats.ytd - 12 textures; first=a_c_cat_01_head_ado2_salt_short_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=329.7
 [PASS] stream file stream/ado_cat2_post.ytd - 1 textures; first=ado_cat2_post_ab 512x512 fmt72 levels=8; top-mip channel-sum mean=338.9
-[BLOCKED] expected file stream/a_c_cat_01.ymt - PED_METADATA_FILE (PSO/Meta binaries) not compiled offline - see README build status
-[BLOCKED] expected file stream/ado_cat2.ytyp - DLC archetypes (Meta) not compiled offline - see README build status
-[BLOCKED] expected file stream/ado_cat2_bowl.ydr - prop drawable (RSC8) not compiled offline - see README build status
-[BLOCKED] expected file stream/ado_cat2_post.ydr - prop drawable (RSC8) not compiled offline - see README build status
-[BLOCKED] expected file stream/ado_cat2_bed.ydr - prop drawable (RSC8) not compiled offline - see README build status
+[BLOCKED] expected file stream/a_c_cat_01.ymt - PED_METADATA_FILE (PSO/Meta binaries) not compiled offline - see meta/MISSING_ASSETS.md
+[BLOCKED] expected file stream/ado_cat2.ytyp - DLC archetypes (Meta) not compiled offline - see meta/MISSING_ASSETS.md
+[BLOCKED] expected file stream/ado_cat2_bowl.ydr - prop drawable (RSC8) not compiled offline - see meta/MISSING_ASSETS.md
+[BLOCKED] expected file stream/ado_cat2_post.ydr - prop drawable (RSC8) not compiled offline - see meta/MISSING_ASSETS.md
+[BLOCKED] expected file stream/ado_cat2_bed.ydr - prop drawable (RSC8) not compiled offline - see meta/MISSING_ASSETS.md
 [PASS] meta XML parses - 15 outfits
 [PASS] outfit cross-references - 15 outfits (3 vanilla + 12 ADO2); all ADO2 albedos present in ado_cat2_coats.ytd
 [PASS] rig/materials decoded - 5 drawables, 160 bones, 81 texture bindings

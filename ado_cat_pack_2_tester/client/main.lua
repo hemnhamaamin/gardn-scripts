@@ -9,7 +9,14 @@
 -- Requires the 'adocat.test' ACE (checked on the server before anything spawns).
 
 local CAT_MODEL = 0x573201B8 -- joaat('a_c_cat_01')
-local OUTFIT_PRESET_NATIVE = 0x77FF8D35EEC6BBC4 -- _EQUIP_META_PED_OUTFIT_PRESET (verify live)
+-- Documented 3-argument EquipMetaPedOutfitPreset(ped, index, p2=false) plus
+-- the ready-to-render wait and variation refresh pair (PENDING LIVE on b1491
+-- for cats; documented for horses/players).
+local OUTFIT_PRESET_NATIVE = 0x77FF8D35EEC6BBC4
+local READY_TO_RENDER_NATIVE = 0xA0BC8FAED8CFEB3C -- IsPedReadyToRender(ped)
+local GET_NUM_PRESETS_NATIVE = 0x10C70A515BC03707 -- GetNumOutfitPresets(ped) (diagnostic)
+local REFRESH_VARIATION_A = 0xAAB86462966168CE
+local REFRESH_VARIATION_B = 0xCC8CA3E88256E58F -- UpdatePedVariation
 
 -- ADO key -> planned outfit index in the ADO2 array (vanilla 0-2 preserved).
 -- Indices become real only with the compiled stream/a_c_cat_01.ymt; the
@@ -97,14 +104,36 @@ local function applyOutfit(ped, key)
         notify(('unknown key "%s" - try /adocat list'):format(tostring(key)))
         return false
     end
-    local ok, result = pcall(function()
-        return Citizen.InvokeNative(OUTFIT_PRESET_NATIVE, ped, index)
+    -- Diagnostic: with no compiled .ymt registered, the ped reports the
+    -- vanilla 3 presets and indexes >= 3 silently no-op. Report it instead.
+    local okCount, numPresets = pcall(function()
+        return Citizen.InvokeNative(GET_NUM_PRESETS_NATIVE, ped)
     end)
-    Citizen.Wait(400) -- let the preset settle before any screenshot
+    if okCount and type(numPresets) == 'number' and numPresets >= 1 and numPresets <= index then
+        notify(('ped reports only %d outfit presets; index %d needs the compiled stream/a_c_cat_01.ymt registered'):format(numPresets, index))
+        return false
+    end
+    local ok, result = pcall(function()
+        return Citizen.InvokeNative(OUTFIT_PRESET_NATIVE, ped, index, false)
+    end)
     if not ok then
         notify(('preset %s (index %d) failed: %s'):format(key, index, tostring(result)))
         return false
     end
+    -- bounded ready-to-render wait, then variation refresh
+    local deadline = GetGameTimer() + 5000
+    while GetGameTimer() < deadline do
+        local readyOk, ready = pcall(function()
+            return Citizen.InvokeNative(READY_TO_RENDER_NATIVE, ped)
+        end)
+        if readyOk and ready then break end
+        Citizen.Wait(50)
+    end
+    pcall(function()
+        Citizen.InvokeNative(REFRESH_VARIATION_A, ped, true)
+        Citizen.InvokeNative(REFRESH_VARIATION_B, ped, false, true, true, true, false)
+    end)
+    Citizen.Wait(400) -- let the preset settle before any screenshot
     notify(('requested %s = outfit index %d on ped %s (visual check pending live)'):format(key, index, tostring(ped)))
     TriggerServerEvent('ado_cat_pack_2_tester:log', ('applied %s index %d'):format(key, index))
     return true
