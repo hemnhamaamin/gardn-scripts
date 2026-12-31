@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""Per-part geometry builders for the Amethyst Rose parasol.
+
+Every builder returns a Mesh in model space (metres, +Z shaft up,
+origin at GRIP_CENTER, cat face toward +Y).  UVs are in game space.
+
+Part list (one mesh per part; draw call per part):
+  canopy          - dome + lathed rolled rim hem
+  rib_tips        - 12 brass tips, one merged mesh
+  crown           - hub/cap/ferrule + bow + ribbon tails + knot
+  shaft           - wooden shaft + concealed brass collar
+  finial          - turned cap + ball + faceted star gem
+  cat_head        - face, inner ears, wrapped collar
+  paw_l, paw_r    - hook shell, pads, collar bands, toe bands
+  hook_band       - brass band + tiny bow + rosebud (on the cane hook)
+Sections: A canopy, B ribs, C crown, D shaft, E finial, F cat, G hook.
+"""
+import math
+import parasol_geom as G
+from parasol_geom import (add, sub, mul, norm, cross, dot, vlerp, Mesh,
+                          uv_of, canopy_point, canopy_normal, canopy_z,
+                          tangent_frame, CANOPY_R, RIM_Z, RISE, PANELS)
+
+TOP_Z = RIM_Z + RISE          # 0.430 canopy apex (excluding crown fittings)
+RIB_N = 12
+TIP_THETA0 = math.pi / 2      # one rib points +Y (12 o'clock, toward cat face)
+
+
+def rib_theta(k):
+    return TIP_THETA0 + 2 * math.pi * k / RIB_N
+
+
+def rib_r(k):
+    return 0.298
+
+
+def rib_z(k):
+    th = rib_theta(k)
+    return canopy_z(rib_r(k), th) + 0.0075   # rib sits on the cloth surface
+
+
+def rib_point(k, t):
+    th = rib_theta(k)
+    r = rib_r(k) * (1 - t)
+    z = canopy_z(r, th) + 0.0075 * (1 - 0.35 * t)
+    return (r * math.cos(th), r * math.sin(th), z)
+
+
+# ================================================================ A canopy
+def build_canopy():
+    m = Mesh()
+    rings = 14
+    segs = 96
+    # top surface (nk=0, wound up) and underside (nk=1, wound down) use
+    # separate vertex copies so smooth normals do not cancel across sides.
+    top_idx = []
+    bot_idx = []
+    for i in range(rings + 1):
+        t = i / rings
+        r = CANOPY_R * t
+        trow, brow = [], []
+        for j in range(segs):
+            th = 2 * math.pi * j / segs
+            p = canopy_point(r, th)
+            # planar disc UV (top view) mapped into canopy_disc island
+            u = 0.5 + (r / CANOPY_R) * math.cos(th) * 0.5
+            v = 0.5 - (r / CANOPY_R) * math.sin(th) * 0.5
+            uv = uv_of("canopy_disc", u, v)
+            trow.append(m.vert(p, uv, nk=0))
+            brow.append(m.vert(p, uv, nk=1))
+        top_idx.append(trow)
+        bot_idx.append(brow)
+    for i in range(rings):
+        for j in range(segs):
+            j2 = (j + 1) % segs
+            m.quad(top_idx[i][j], top_idx[i + 1][j], top_idx[i + 1][j2], top_idx[i][j2])
+            m.quad(bot_idx[i][j], bot_idx[i][j2], bot_idx[i + 1][j2], bot_idx[i + 1][j])
+    # centre line: duplicate row0 verts folded (degenerate at r=0 is fine
+    # because canopy_fitter hides it under the crown cap)
+    # ---- lathed rolled rim hem (rect outer_lace, v chosen mid-band) ----
+    hem_prof = []
+    for s in range(9):
+        t = s / 8
+        # arc from outer surface, under the rim, back to underside
+        a = math.pi * (0.15 + 0.75 * t)
+        rr = CANOPY_R + 0.0042 * math.sin(a)
+        zz = RIM_Z + 0.0042 * math.cos(a) - 0.0008
+        hem_prof.append((rr, zz))
+    hem = G.lathe(hem_prof, "outer_lace", segs=96,
+                  vmap=lambda z: 0.40 + 0.02 * (z - RIM_Z) / 0.008)
+    m.extend(hem)
+    return m
+
+
+# ================================================================ B ribs
+def build_rib_tips():
+    m = Mesh()
+    for k in range(RIB_N):
+        th = rib_theta(k)
+        rad, tan, up = tangent_frame(th)
+        tip_r, tip_z = rib_r(k), rib_z(k)
+        tip_p = (tip_r * math.cos(th), tip_r * math.sin(th), tip_z)
+        # brass collar ring at tip
+        pts = [rib_point(k, 0),
+               rib_point(k, 0.06),
+               add(tip_p, mul(rad, -0.004))]
+        collar = G.tube(pts, lambda s: 0.0033 + 0.0012 * s, 10, "gold",
+                        init_normal=up, cap=False)
+        m.extend(collar)
+        # pointed tip cone extending past the cloth edge
+        base = add(tip_p, mul(rad, -0.002))
+        apex = add(tip_p, add(mul(rad, 0.018), mul(up, 0.002)))
+        segs = 10
+        ring0, ring1 = [], []
+        for j in range(segs):
+            a = 2 * math.pi * j / segs
+            off = add(mul(tan, math.cos(a)), mul(up, math.sin(a)))
+            ring0.append(m.vert(add(base, mul(off, 0.0028)), uv_of("gold", 0.2 + 0.1 * j / segs, 0.3)))
+            ring1.append(m.vert(add(base, mul(off, 0.0016)), uv_of("gold", 0.2 + 0.1 * j / segs, 0.45)))
+        for j in range(segs):
+            j2 = (j + 1) % segs
+            m.quad(ring0[j], ring0[j2], ring1[j2], ring1[j])
+            m.tri(ring1[j], ring1[j2], m.vert(apex, uv_of("gold", 0.25, 0.85)))
+        # small faceted bead near apex
+        bc = add(base, mul(rad, 0.008))
+        for jj in range(2):
+            pass
+        bead = G.sphere(bc, (0.0026, 0.0026, 0.0026), "gems", segs=8, rings=6)
+        m.extend(bead)
+    return m
+
+
+# ================================================================ C crown
+def build_crown():
+    idx_after = []  # bow/ribbon parts need the same shaft top; built by caller merge
+    m = Mesh()
+    # hub underside disk above canopy
+    hub_prof = [(0.0001, 0.424), (0.030, 0.424), (0.042, 0.431), (0.046, 0.438),
+                (0.040, 0.444), (0.026, 0.448), (0.0001, 0.449)]
+    m.extend(G.lathe(hub_prof, "shaft", segs=28,
+                     vmap=lambda z: 0.55 + 0.3 * (z - 0.424) / 0.025))
+    # cap (satin) + thin gold rings
+    cap_prof = [(0.0001, 0.447), (0.024, 0.447), (0.030, 0.452), (0.031, 0.458),
+                (0.028, 0.464), (0.020, 0.468), (0.0001, 0.469)]
+    m.extend(G.lathe(cap_prof, "collar", segs=28,
+                     vmap=lambda z: 0.15 + 0.6 * (z - 0.447) / 0.022))
+    ring1 = G.torus((0, 0, 0.450), 0.0305, 0.0016, "gold", segs=28, tube_segs=6)
+    ring2 = G.torus((0, 0, 0.461), 0.0295, 0.0014, "gold", segs=28, tube_segs=6)
+    m.extend(ring1)
+    m.extend(ring2)
+    return m
+
+
+def bow_knot(center, size):
+    m = Mesh()
+    # squashed rounded box knot
+    m.extend(G.sphere(center, (size * 0.9, size * 0.7, size * 0.75), "collar",
+                      segs=14, rings=10))
+    return m
+
+
+def bow_loop(center, base_dir, up_dir, side_dir, length, width, rect, curl_tip=True):
+    """One bow loop: folded strap from knot out along base_dir, curling."""
+    pts = [center,
+           add(center, add(mul(base_dir, length * 0.35), mul(up_dir, width * 0.28))),
+           add(center, add(mul(base_dir, length * 0.72), mul(up_dir, width * 0.10))),
+           add(center, add(mul(base_dir, length * 0.95), mul(up_dir, -width * 0.12))),
+           add(center, add(mul(base_dir, length), mul(up_dir, -width * 0.05)))]
+    path = G.catmull(pts, 4)
+    return G.ribbon(path, lambda s: width * (0.75 + 0.35 * math.sin(math.pi * min(1, s * 1.15))),
+                    lambda s: 0.35 * math.sin(math.pi * s), 5, 0.0018, rect,
+                    init_normal=side_dir)
+
+
+def build_bow():
+    m = Mesh()
+    # bow sits on +X/+Y face of crown, knot above cap top (z 0.495), raised ~0.055
+    knot = (0.028, 0.030, 0.490)
+    out = norm((0.62, 0.62, 0.45))
+    side = norm(cross((0, 0, 1), out))
+    upv = norm(cross(out, side))
+    m.extend(bow_knot(knot, 0.011))
+    # two loops: right loop toward +X/+Y-up, left loop toward -X/+Y-up
+    d_r = norm(add(mul(out, 0.55), add(mul(side, 0.75), mul(upv, 0.55))))
+    d_l = norm(add(mul(out, 0.55), add(mul(side, -0.75), mul(upv, 0.55))))
+    m.extend(bow_loop(knot, d_r, upv, side, 0.052, 0.027, "bow_loop_r"))
+    m.extend(bow_loop(knot, d_l, upv, side, 0.052, 0.027, "bow_loop_l"))
+    # knot end fold (small strap hanging from knot front)
+    fold_pts = [knot, add(knot, mul(out, 0.006)), add(knot, add(mul(out, 0.010), mul(upv, -0.010)))]
+    m.extend(G.ribbon(G.catmull(fold_pts, 3), lambda s: 0.020, lambda s: 0.0, 4, 0.0018,
+                      "collar", init_normal=side))
+    return m, knot, {"out": out, "side": side, "up": upv}
+
+
+def build_ribbon_tails(knot, frame):
+    """Tails drape from the knot over the +X/+Y canopy slope (theta ~55deg,
+    between the 30deg and 90deg roses), following the cloth down to the rim
+    where they curl slightly below the rolled hem.  Gentle S-sway in theta."""
+    m = Mesh()
+    out, side, upv = frame["out"], frame["side"], frame["up"]
+
+    def tail_path(theta0_deg, phase):
+        pts = []
+        # (r, lift above cloth) from near crown to just past rim, then curl down
+        stops = [(0.045, 0.030), (0.10, 0.020), (0.17, 0.016), (0.24, 0.015),
+                 (0.30, 0.014), (0.345, 0.012)]
+        for r, lift in stops:
+            th = math.radians(theta0_deg) + 0.10 * math.sin(phase + r * 9.0)
+            pts.append(canopy_point(r, th, dz=lift))
+        # off the rim: out and down
+        th = math.radians(theta0_deg) + 0.10 * math.sin(phase + 3.1)
+        r_end = 0.385
+        pts.append((r_end * math.cos(th), r_end * math.sin(th), RIM_Z - 0.030))
+        pts.append((0.390 * math.cos(th), 0.390 * math.sin(th), RIM_Z - 0.062))
+        # start at the knot: prepend a short rise from knot to first stop
+        pts = [knot] + pts
+        return G.catmull(pts, 4)
+
+    for theta0, rect, ph in ((50.0, "ribbon_a", 0.0), (63.0, "ribbon_b", 2.4)):
+        path = tail_path(theta0, ph)
+        m.extend(G.ribbon(path,
+                          lambda s: 0.042 * (0.85 + 0.15 * math.sin(math.pi * s)),
+                          lambda s, ph=ph: 0.45 * math.sin(2.2 * s + ph), 6, 0.0016,
+                          rect, init_normal=(0, 0, 1)))
+    return m
+
+
+def build_plume(knot, frame):
+    m = Mesh()
+    out, side, upv = frame["out"], frame["side"], frame["up"]
+    # plume stems behind tails: 5 satin leaves rising from knot back
+    for i, ang in enumerate((-0.85, -0.42, 0.0, 0.42, 0.85)):
+        d = norm(add(mul(upv, 1.3), add(mul(side, math.sin(ang)), mul(out, -0.25 - 0.08 * abs(ang)))))
+        L = 0.115 - 0.03 * abs(ang) * 1.6
+        W = 0.042
+        sidev = norm(cross(d, out))
+        leaf_m = G.leaf(add(knot, mul(d, L * 0.5)), d, sidev, out, L, W, "leaf",
+                        fold=0.35)
+        m.extend(leaf_m)
+    return m
+
+
+# ================================================================ D shaft
+SHAFT_TOP = 0.455
+SHAFT_BOT = -0.770
+COLLAR_BOT = -0.250
+COLLAR_TOP = -0.170
+
+
+def build_shaft():
+    m = Mesh()
+    prof = [(0.0001, SHAFT_BOT), (0.0085, SHAFT_BOT), (0.0098, SHAFT_BOT + 0.012),
+            (0.0098, COLLAR_BOT - 0.010), (0.0104, COLLAR_BOT), (0.0110, -0.210),
+            (0.0110, COLLAR_TOP), (0.0100, COLLAR_TOP + 0.008), (0.0096, -0.050),
+            (0.0096, 0.100), (0.0092, 0.300), (0.0092, SHAFT_TOP), (0.0001, SHAFT_TOP)]
+    shaft = G.lathe(prof, "shaft", segs=20,
+                    vmap=lambda z: 0.06 + 0.82 * (z - SHAFT_BOT) / (SHAFT_TOP - SHAFT_BOT))
+    m.extend(shaft)
+    # concealed brass collar (polished band over the shaft, z -0.250..-0.170)
+    cprof = [(0.0106, COLLAR_BOT), (0.0118, COLLAR_BOT + 0.006), (0.0118, COLLAR_TOP - 0.006),
+             (0.0106, COLLAR_TOP)]
+    m.extend(G.lathe(cprof, "gold", segs=20,
+                     vmap=lambda z: 0.30 + 0.25 * (z - COLLAR_BOT) / (COLLAR_TOP - COLLAR_BOT)))
+    # thin decorative rings at collar edges (no movable clasp)
+    m.extend(G.torus((0, 0, COLLAR_BOT + 0.003), 0.0114, 0.0011, "gold", segs=24, tube_segs=6))
+    m.extend(G.torus((0, 0, COLLAR_TOP - 0.003), 0.0114, 0.0011, "gold", segs=24, tube_segs=6))
+    return m
+
+
+# ================================================================ E finial
+def build_finial():
+    m = Mesh()
+    prof = [(0.0092, 0.448), (0.0105, 0.452), (0.0115, 0.458), (0.0080, 0.464),
+            (0.0108, 0.468), (0.0120, 0.473), (0.0090, 0.478), (0.0060, 0.481)]
+    m.extend(G.lathe(prof, "finial", segs=20,
+                     vmap=lambda z: 0.05 + 0.5 * (z - 0.448) / 0.033))
+    # ball (faceted-look via low segs + star gem front/back)
+    ball_c = (0, 0, 0.492)
+    m.extend(G.sphere(ball_c, (0.0135, 0.0135, 0.0145), "finial", segs=16, rings=12))
+    # brass ring at ball equator bottom
+    m.extend(G.torus((0, 0, 0.4795), 0.0105, 0.0016, "gold", segs=24, tube_segs=6))
+    m.extend(G.torus((0, 0, 0.5055), 0.0095, 0.0014, "gold", segs=24, tube_segs=6))
+    # star gems floating front (+Y) and back (-Y) of the ball
+    for sgn in (1, -1):
+        nrm = (0, sgn, 0.12)
+        nrm = norm(nrm)
+        cen = add(ball_c, mul(nrm, 0.0132))
+        basis_u = norm(cross(nrm, (0, 0, 1)))
+        basis_v = norm(cross(basis_u, nrm))
+        if sgn < 0:
+            basis_u, basis_v = mul(basis_u, -1), mul(basis_v, -1)
+        m.extend(G.star_prism(cen, basis_u, basis_v, nrm, 0.0095, 0.0042, 5, 0.0022,
+                              "star_gem"))
+    return m
+
+
+# ================================================================ F cat head
+def build_cat_head():
+    m = Mesh()
+    # head ellipsoid: wider than deep (x 0.070, y 0.058, z 0.060), face +Y
+    C = (0, 0, 0.455)
+    basis = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    head = G.sphere(C, (0.0355, 0.0295, 0.0305), "cat_face", segs=24, rings=16,
+                    basis=basis, uv_mode="face_cyl")
+    m.extend(head)
+    # cheeks: two soft spheres low-front
+    for sx in (-1, 1):
+        cc = (sx * 0.020, 0.016, 0.440)
+        m.extend(G.sphere(cc, (0.0175, 0.0145, 0.0155), "cat_face", segs=16, rings=12,
+                          basis=basis, uv_mode="face_cyl"))
+    # muzzle: small forward bump
+    mc = (0, 0.027, 0.443)
+    m.extend(G.sphere(mc, (0.0135, 0.0105, 0.0105), "cat_face", segs=16, rings=12,
+                      basis=basis, uv_mode="face_cyl"))
+    # ears: pointed cones at top-front corners, tilted slightly outward
+    for sx in (-1, 1):
+        base_c = (sx * 0.0225, 0.006, 0.478)
+        ear = G.cone_ear(base_c, 0.021, 0.0115, "ear", segs=12, flat=0.5,
+                         tilt_dir=(sx * 0.45, 0, 1))
+        m.extend(ear)
+    # wrapped satin collar under head (torus tilted to head underside)
+    collar = G.torus((0, 0.002, 0.430), 0.0215, 0.0095, "collar", axis=(0, 0.25, 1),
+                     segs=24, tube_segs=10)
+    m.extend(collar)
+    # tiny bow on collar front-left (reuse small ribbon loops)
+    bk = (-0.013, 0.019, 0.428)
+    out = norm((-0.4, 0.85, -0.1))
+    side = norm(cross((0, 0, 1), out))
+    upv = norm(cross(out, side))
+    m.extend(bow_knot(bk, 0.005))
+    m.extend(bow_loop(bk, norm(add(mul(out, 0.4), add(mul(side, 0.55), mul(upv, 0.45)))),
+                      upv, side, 0.020, 0.011, "collar"))
+    m.extend(bow_loop(bk, norm(add(mul(out, 0.4), add(mul(side, -0.55), mul(upv, 0.45)))),
+                      upv, side, 0.020, 0.011, "collar"))
+    return m
+
+
+# ================================================================ G paws + hook
+def cane_hook_points():
+    # hook in +X/+Y plane curving from shaft bottom up; axis vertical-ish
+    pts2d = [(-0.000, -0.770), (0.020, -0.782), (0.052, -0.776), (0.072, -0.752),
+             (0.078, -0.718), (0.074, -0.688), (0.062, -0.670)]
+    return [(x, 0.012, z) for x, z in pts2d]
+
+
+def build_paw(side):
+    """side=+1 -> paw_l (left, x<0), side=-1 -> paw_r (right, x>0) per spec
+    naming: paw_l grasps shaft at x=-0.072, paw_r at x=+0.072."""
+    m = Mesh()
+    x = -0.072 if side > 0 else 0.072
+    # gripping paw: ellipsoid shell around shaft+hook, opening faces inward
+    C = (x, 0.012, -0.735)
+    basis = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    m.extend(G.sphere(C, (0.0215, 0.0195, 0.0305), "paw_l" if side > 0 else "paw_r",
+                      segs=18, rings=14, basis=basis, uv_mode="face_cyl"))
+    # toe bumps on outer face (front +Y), three soft lobes
+    for dz, rr in ((-0.016, 0.0085), (0.0, 0.0095), (0.016, 0.0085)):
+        tc = (x, 0.012 + 0.0165, -0.735 + dz)
+        m.extend(G.sphere(tc, (rr * 0.9, rr * 0.75, rr), "paw_l" if side > 0 else "paw_r",
+                          segs=12, rings=10, basis=basis, uv_mode="face_cyl"))
+    # collar band (satin torus around upper paw)
+    m.extend(G.torus((x, 0.012, -0.712), 0.0185, 0.0055, "collar", segs=20, tube_segs=8))
+    # toe bands: three thin gold rings around the toe lobes (axis Y)
+    for dz in (-0.016, 0.0, 0.016):
+        m.extend(G.torus((x, 0.012 + 0.0140, -0.735 + dz), 0.0090, 0.0016, "gold",
+                         axis=(0, 1, 0), segs=16, tube_segs=6))
+    return m
+
+
+def build_canopy_hook_band():
+    """Decorative brass band + tiny bow + rosebud on the cane hook curve."""
+    m = Mesh()
+    pts = cane_hook_points()
+    # band follows hook centreline z -0.752..-0.688 area on the curve
+    seg = pts[2:7]
+    path = G.catmull(seg, 4)
+    m.extend(G.tube(path, lambda s: 0.0115 + 0.0012 * math.sin(math.pi * s), 14,
+                    "hook_band", init_normal=(0, 1, 0)))
+    # tiny bow at hook front
+    bk = (0.068, 0.034, -0.700)
+    out = norm((0.55, 0.75, 0.15))
+    side = norm(cross((0, 0, 1), out))
+    upv = norm(cross(out, side))
+    m.extend(bow_knot(bk, 0.0045))
+    m.extend(bow_loop(bk, norm(add(mul(out, 0.35), add(mul(side, 0.6), mul(upv, 0.4)))),
+                      upv, side, 0.016, 0.009, "hook_band"))
+    m.extend(bow_loop(bk, norm(add(mul(out, 0.35), add(mul(side, -0.6), mul(upv, 0.4)))),
+                      upv, side, 0.016, 0.009, "hook_band"))
+    # rosebud beside bow
+    m.extend(G.rosebud(add(bk, (0.010, 0.004, 0.012)), norm((0.4, 0.8, 0.45)), 0.011,
+                       "rose_h0", "high"))
+    return m
