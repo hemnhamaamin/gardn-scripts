@@ -82,7 +82,7 @@ def main():
         _atlas_texture("normal", "nm", ytd_writer.BF_BC1_UNORM),
         _atlas_texture("specular", "ma", ytd_writer.BF_BC1_UNORM),
         _solid_texture(TEX_PALETTE, 256, 4, (255, 255, 255), ytd_writer.BF_BC1_SRGB),
-        _solid_texture("blank_mb", 4, 4, (0, 0, 0), ytd_writer.BF_BC1_UNORM),
+        _solid_texture("blank_mb", 4, 4, (0, 0, 127), ytd_writer.BF_BC1_UNORM),
     ]
     ytd = ytd_writer.build_ytd(textures)
     with open(os.path.join(STREAM, NAME + ".ytd"), "wb") as f:

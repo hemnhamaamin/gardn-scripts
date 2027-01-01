@@ -67,7 +67,11 @@ def build_canopy():
             v = 0.5 - (r / CANOPY_R) * math.sin(th) * 0.5
             uv = uv_of("canopy_disc", u, v)
             trow.append(m.vert(p, uv, nk=0))
-            brow.append(m.vert(p, uv, nk=1))
+            # underside sheet offset 2.2 mm below the top sheet: the two
+            # sheets must NOT be coincident, or they z-fight (the wrong-
+            # normal sheet wins depth ties and renders black in daylight)
+            pb = canopy_point(r, th, dz=-0.0022)
+            brow.append(m.vert(pb, uv, nk=1))
         top_idx.append(trow)
         bot_idx.append(brow)
     for i in range(rings):
@@ -78,18 +82,15 @@ def build_canopy():
     # centre line: duplicate row0 verts folded (degenerate at r=0 is fine
     # because canopy_fitter hides it under the crown cap)
     # ---- lathed rolled rim hem (rect outer_lace, v chosen mid-band) ----
-    hem_prof = []
-    for s in range(9):
-        t = s / 8
-        # arc from outer surface, under the rim, back to underside
-        a = math.pi * (0.15 + 0.75 * t)
-        rr = CANOPY_R + 0.0042 * math.sin(a)
-        zz = RIM_Z + 0.0042 * math.cos(a) - 0.0008
-        hem_prof.append((rr, zz))
-    # profile reversed: lathe() winds along the profile direction, and
-    # the top->under->bottom arc order would face the hem inward
-    hem = G.lathe(hem_prof[::-1], "outer_lace", segs=96,
-                  vmap=lambda z: 0.40 + 0.02 * (z - RIM_Z) / 0.008)
+    # bead profile bottom->top (lathe winds outward in that order) bridging
+    # the underside sheet edge (z=RIM_Z-0.0022) to the top sheet edge
+    # (z=RIM_Z) at r=CANOPY_R, tucked onto both sheets at its ends
+    hem_prof = [(0.3495, RIM_Z - 0.0028), (0.3540, RIM_Z - 0.0032),
+                (0.3575, RIM_Z - 0.0024), (0.3592, RIM_Z - 0.0011),
+                (0.3575, RIM_Z + 0.0002), (0.3540, RIM_Z + 0.0010),
+                (0.3495, RIM_Z + 0.0006)]
+    hem = G.lathe(hem_prof, "outer_lace", segs=96,
+                  vmap=lambda z: 0.40 + 0.03 * (z - (RIM_Z - 0.0011)) / 0.0042)
     m.extend(hem)
     return m
 

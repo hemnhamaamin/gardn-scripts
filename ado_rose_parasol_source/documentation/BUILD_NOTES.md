@@ -61,53 +61,77 @@ prop (`da_tipi_blanket01`, a RedM tipi blanket prop):
 ## Black-in-daylight fix (user-tested in RedM)
 
 First live test: the parasol rendered almost completely black in
-daylight, with correct colours only up close to a light source at night.
-Diagnosis (tools/diag_shading.py, tools/diag2.py) found three defects:
+daylight (~95% of the canopy), with the correct cream/floral colours
+only under a nearby lantern at night, and tiny disconnected coloured
+fragments showing through the black in daylight.
 
-1. **Missing vertex-COLOR stream (main cause).** The writer emitted
-   stride-28 buffers (pos/normal/tangent/UV), dropping the COLOUR stream
-   the reference prop carries (stride 32). The `standard` shader's
-   ambient/AO term reads vertex colour; with the stream absent that term
-   came out black, so the prop was black wherever ambient lighting
-   dominates (daylight, shade) and only showed its albedo under direct
-   point light at night. Fix: white COLOUR stream restored
-   (slot 24, format 28), exactly matching the reference FVF.
-2. **Specular map cloth values wrong.** Default/spec entries had
-   R≈110–150, G≈140–210 — mirror-glossy under the R=F0 reading, and
-   would be half-metallic under the R=metallic reading. Cloth repainted
-   to values that are correct under either convention: R low (12–18),
-   G high (205–238), B=0; metals kept R/B high with low G.
-3. **Rim hem wound inward.** The lathed rolled hem at the canopy edge
-   faced inward (mean radial dot −0.785). Profile order reversed in
-   `build_canopy`; now +0.784.
+A first fix attempt (ea87260) restored the missing white vertex-COLOR
+stream (stride 28→32, matching the reference prop — kept, it is
+correct), reversed the inward rim hem, and *claimed* a cloth-safe
+specular repaint — but that repaint only changed the atlas background
+fill, never the canopy island (still R110/G185/B0 in the shipped
+texture), and the live re-test still failed identically. The second
+investigation (final exported YDR/YTD re-parsed and compared against
+working native-style props, da_props tipi/wikup blankets) found the
+real root causes:
 
-Verified not at fault (offline audits): canopy top/bottom sheet
-winding, DEC3N normal/tangent encoding, tangent handedness, texture
-slot order, cbuffer defaults (cloned from the reference prop).
+1. **Specular map B channel = 0 (main cause).** The RDR2 `standard`
+   material map packing is R = metallic, G = roughness, B = ambient
+   occlusion (verified: native fabric `_ma` textures e.g.
+   `col_tarp02_ma` decode to ≈(0, 235, 255); SixNG/RedForge unpack
+   R=metal/G=rough). Our atlas had B=0 on every cloth island, zeroing
+   the ambient term — black in daylight/shade, visible only under a
+   direct point light. Cloth also had R≈110–150 (half-metallic).
+   Fix in `paint_textures.py` SPEC table: cloth R=0, G=205–238,
+   B=255; metals R≈235–245, G≈55–75, B=255; gems dielectric
+   (0, 55–70, 255). `blank_mb` now matches the game's placeholder
+   (0, 0, 127) instead of black.
+2. **Coincident canopy sheets z-fighting.** Top and underside canopy
+   sheets occupied *identical* positions (6,019 duplicate-triangle
+   pairs). With equal depth the down-facing underside sheet wins most
+   fragments, and (per cause 1) renders pure black from above; the
+   up-facing sheet pokes through only in tiny disconnected fragments —
+   exactly the reported symptom. The lantern at night lights the
+   down-facing sheet directly, hence the sudden correct colours.
+   Fix: underside sheet offset 2.2 mm below the top sheet, rim hem
+   re-profiled as a bead bridging both sheet edges
+   (`build_canopy`). Rose petal and leaf back sheets get the same
+   1.2 mm offset (`parasol_geom.rose/leaf`).
+3. **Rose petal back-sheet typo.** `rose()` back-sheet quad passed
+   `bidx[i][j+1]` twice, so every second back triangle was a reversed
+   duplicate of the first and half the petal backs were missing.
+   Fixed to `bidx[i+1][j]`.
 
-After the fix: `verify_native.py` passes 124 checks (stride 32, white
-vertex colours asserted per geometry). Still needs a live re-test in
-RedM to confirm daylight appearance.
+Verified not at fault (final-asset audits vs reference props): global
+winding/normal convention (dot(vertexN, faceN) ≈ +0.95–0.99 in both
+ours and the reference), DEC3N encode (byte-identical algorithm to
+RedForge `FloatUtil`), FVF slot layout/offsets, shader cbuffer
+defaults (match reference by parameter name), texture slot order,
+YTD formats/block counts.
+
+After the fix: `verify_native.py` passes 124 checks; final-YDR audit
+shows canopy duplicate triangles 6019 → 54 (remaining are sub-mm
+pole/degenerate tris), canopy boundary edges 6.8% → 3.0%, decoded
+`_ma` now (R≈0–15 cloth, G≈211, B=255). **Still needs the user's live
+RedM re-test** (daylight overhead view is the decisive case) — this
+build is offline-verified only.
 
 Note: `../source/blender/ado_parasol_08.blend` and `../previews/`
-predate this fix (the packed specular texture inside the `.blend` is
-the old gloss-heavy one; geometry differs only in the hem winding,
-which Cycles' double-sided rendering hides anyway). Regenerate both
-with `make_blend.py --render` in a real Blender install.
+predate this fix (old specular packing inside the `.blend`; geometry
+differs by the sheet offsets/hem profile/petal fix, which Cycles'
+double-sided rendering mostly hides). Regenerate both with
+`make_blend.py --render` in a real Blender install.
 
 ## Assumptions / unverified points
 
-- **Live load untested.** Pointer structures follow RedForge + the
-  reference file, but only a real RedM launch proves the game accepts
-  the files. Most likely first-launch issues: attach orientation
-  (model axes vs stock `p_parasol02x` — see the resource README) and,
-  less likely, meta class/enum emission order in the `.ytyp`
-  (synthesised from schema + MetaWriter rules, not diffed against a
-  compiled reference `.ytyp`).
-- **Specular map channels** follow the `standard` shader convention
-  R = F0, G = roughness, B = metallic, A = 255. If gold parts look
-  too dull/shiny in game, adjust the specular painting
-  (`paint_specular` in `paint_textures.py`).
+- **Live load confirmed** (user-tested in RedM): the files load,
+  spawn and attach correctly; only the daylight material defect above
+  remained. The corrected build still needs a live re-test.
+  Pointer structures follow RedForge + the reference file.
+- **Specular map channels** follow the verified `standard` shader
+  convention R = metallic, G = roughness, B = ambient occlusion,
+  A = 255. If gold parts look too dull/shiny in game, adjust the
+  specular painting (`build_specular` in `paint_textures.py`).
 - **Rose petals are open shells.** Petal front/back sheets are stitched
   only along selected edges (448 directed-edge mismatches remain at
   petal joins). At normal viewing distance the roses read as closed

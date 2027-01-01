@@ -7,8 +7,11 @@ Outputs (source/textures/):
   ado_parasol_08_specular.png / .dds  (BC1 UNORM, DXGI 71)
   height_debug.png                    (height field used for the normal map)
 
-Specular packing (RDR2 `standard` shader material map):
-  R = specular intensity / F0 scale, G = roughness, B = metallic, A = 255.
+Specular packing (RDR2 `standard` shader material map, verified against
+native game _ma textures, e.g. col_tarp02_ma = (0, ~235, ~255)):
+  R = metallic, G = roughness, B = ambient occlusion, A = 255.
+B must be ~255 on cloth: B=0 zeroes the ambient term and the fabric
+renders black except under direct point light.
 Normal map: OpenGL-style tangent space (green aligned with +V).
 """
 import math
@@ -535,25 +538,25 @@ def paint_gem_star():
 
 # ------------------------------------------------------------------ spec
 SPEC = {
-    "canopy_disc": (110, 185, 0), "outer_lace": (120, 195, 0), "upper_lace": (120, 195, 0),
-    "bow_loop_l": (150, 140, 0), "bow_loop_r": (150, 140, 0),
-    "ribbon_a": (150, 140, 0), "ribbon_b": (150, 140, 0),
-    "shaft": (115, 185, 0), "finial": (95, 210, 0),
-    "cat_face": (75, 220, 0), "ear": (110, 200, 0),
-    "paw_l": (85, 215, 0), "paw_r": (85, 215, 0),
-    "hook_band": (235, 75, 230), "collar": (150, 140, 0),
-    "gold": (245, 55, 245), "leaf": (100, 200, 0),
-    "gems": (230, 60, 30), "star_gem": (240, 45, 60),
+    "canopy_disc": (0, 232, 255), "outer_lace": (0, 228, 255), "upper_lace": (0, 228, 255),
+    "bow_loop_l": (0, 205, 255), "bow_loop_r": (0, 205, 255),
+    "ribbon_a": (0, 205, 255), "ribbon_b": (0, 205, 255),
+    "shaft": (0, 215, 255), "finial": (0, 225, 255),
+    "cat_face": (0, 238, 255), "ear": (0, 230, 255),
+    "paw_l": (0, 232, 255), "paw_r": (0, 232, 255),
+    "hook_band": (235, 75, 255), "collar": (0, 205, 255),
+    "gold": (245, 55, 255), "leaf": (0, 215, 255),
+    "gems": (0, 70, 255), "star_gem": (0, 55, 255),
 }
 for i in range(9):
-    SPEC[f"rose_{i}"] = (140, 150, 0)
+    SPEC[f"rose_{i}"] = (0, 215, 255)
 for i in range(3):
-    SPEC[f"rose_h{i}"] = (140, 150, 0)
+    SPEC[f"rose_h{i}"] = (0, 215, 255)
 
 
 def build_specular():
     arr = np.zeros((TEX, TEX, 4), dtype=np.uint8)
-    arr[:, :, :] = (16, 230, 0, 255)
+    arr[:, :, :] = (0, 230, 255, 255)
     for name, (r, g, b) in SPEC.items():
         x0, y0, x1, y1 = rect(name)
         arr[y0:y1, x0:x1, 0] = r
@@ -566,7 +569,7 @@ def build_specular():
     cy1 = y0 + int(h * 0.462)
     arr[cy0:cy1, x0:x1, 0] = 240
     arr[cy0:cy1, x0:x1, 1] = 70
-    arr[cy0:cy1, x0:x1, 2] = 235
+    arr[cy0:cy1, x0:x1, 2] = 255
     # finial gold bands
     fx0, fy0, fx1, fy1 = rect("finial")
     fh = fy1 - fy0
@@ -574,7 +577,7 @@ def build_specular():
         yy = fy0 + int(fh * fv)
         arr[yy - 4:yy + 5, fx0:fx1, 0] = 230
         arr[yy - 4:yy + 5, fx0:fx1, 1] = 75
-        arr[yy - 4:yy + 5, fx0:fx1, 2] = 225
+        arr[yy - 4:yy + 5, fx0:fx1, 2] = 255
     return Image.fromarray(arr, "RGBA")
 
 
