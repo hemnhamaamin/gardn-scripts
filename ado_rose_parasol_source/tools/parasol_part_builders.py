@@ -86,7 +86,9 @@ def build_canopy():
         rr = CANOPY_R + 0.0042 * math.sin(a)
         zz = RIM_Z + 0.0042 * math.cos(a) - 0.0008
         hem_prof.append((rr, zz))
-    hem = G.lathe(hem_prof, "outer_lace", segs=96,
+    # profile reversed: lathe() winds along the profile direction, and
+    # the top->under->bottom arc order would face the hem inward
+    hem = G.lathe(hem_prof[::-1], "outer_lace", segs=96,
                   vmap=lambda z: 0.40 + 0.02 * (z - RIM_Z) / 0.008)
     m.extend(hem)
     return m

@@ -170,8 +170,8 @@ def verify_ydr(path, parts):
         ib = S.q(g + 16)
         vc = S.d(vb + 8)
         stride = S.w(vb + 0xC)
-        if vc != len(mesh.v) or stride != 28:
-            check(False, f"{pname} vb count/stride", f"{vc}/{stride} vs {len(mesh.v)}/28")
+        if vc != len(mesh.v) or stride != 32:
+            check(False, f"{pname} vb count/stride", f"{vc}/{stride} vs {len(mesh.v)}/32")
             ok_pos = False
             continue
         vf = S.q(vb + 0x38)
@@ -183,11 +183,13 @@ def verify_ydr(path, parts):
         if not (offs[0] == 0 and sizes[0] == 12 and types[0] == 6 and
                 offs[4] == 12 * vc and sizes[4] == 4 and types[4] == 24 and
                 offs[8] == 16 * vc and sizes[8] == 4 and types[8] == 24 and
-                offs[28] == 20 * vc and sizes[28] == 8 and types[28] == 16 and
-                ((fdata >> 2) & 0xFF) == 28 and ((fdata >> 10) & 0x3FFFFF) == vc):
+                offs[24] == 20 * vc and sizes[24] == 4 and types[24] == 28 and
+                offs[28] == 24 * vc and sizes[28] == 8 and types[28] == 16 and
+                ((fdata >> 2) & 0xFF) == 32 and ((fdata >> 10) & 0x3FFFFF) == vc):
             check(False, f"{pname} vertex format")
             ok_pos = False
-        vdata = S.bytes(S.q(vb + 0x18), vc * 28)
+        vdata = S.bytes(S.q(vb + 0x18), vc * 32)
+        check(vdata[20 * vc:24 * vc] == b"\xff" * (4 * vc), f"{pname} vertex colours white")
         pos = struct.unpack_from("<%df" % (vc * 3), vdata, 0)
         for vi in range(vc):
             exp = mesh.v[vi]
@@ -202,7 +204,7 @@ def verify_ydr(path, parts):
         if ic != 3 * len(mesh.f) or max(idx) >= vc:
             check(False, f"{pname} index count/range", f"{ic} vs {3 * len(mesh.f)}")
             ok_idx = False
-        uvo = 20 * vc
+        uvo = 24 * vc
         uv = struct.unpack_from("<%df" % (vc * 2), vdata, uvo)
         for vi in range(vc):
             if abs(uv[2 * vi] - mesh.uv[vi][0]) > 1e-6 or abs(uv[2 * vi + 1] - mesh.uv[vi][1]) > 1e-6:

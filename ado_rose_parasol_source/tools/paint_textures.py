@@ -553,7 +553,7 @@ for i in range(3):
 
 def build_specular():
     arr = np.zeros((TEX, TEX, 4), dtype=np.uint8)
-    arr[:, :, :] = (128, 190, 0, 255)
+    arr[:, :, :] = (16, 230, 0, 255)
     for name, (r, g, b) in SPEC.items():
         x0, y0, x1, y1 = rect(name)
         arr[y0:y1, x0:x1, 0] = r

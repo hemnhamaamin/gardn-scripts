@@ -41,6 +41,18 @@
   PASS shader mappings all 0
   PASS model bounds finite
   PASS drawable bbox == union of geometry bounds
+  PASS canopy vertex colours white
+  PASS rib_tips vertex colours white
+  PASS crown vertex colours white
+  PASS crown_bow vertex colours white
+  PASS ribbon_tails vertex colours white
+  PASS plume vertex colours white
+  PASS shaft vertex colours white
+  PASS finial vertex colours white
+  PASS cat_head vertex colours white
+  PASS paw_l vertex colours white
+  PASS paw_r vertex colours white
+  PASS hook_band vertex colours white
   PASS all positions round-trip exactly
   PASS all index buffers in range
   PASS all UVs round-trip

@@ -58,6 +58,43 @@ prop (`da_tipi_blanket01`, a RedM tipi blanket prop):
   specular → specular2 → detail. Our slots: palette, `_ab`, `_nm`,
   `_ma`, `blank_mb`, `None` (detail array stub).
 
+## Black-in-daylight fix (user-tested in RedM)
+
+First live test: the parasol rendered almost completely black in
+daylight, with correct colours only up close to a light source at night.
+Diagnosis (tools/diag_shading.py, tools/diag2.py) found three defects:
+
+1. **Missing vertex-COLOR stream (main cause).** The writer emitted
+   stride-28 buffers (pos/normal/tangent/UV), dropping the COLOUR stream
+   the reference prop carries (stride 32). The `standard` shader's
+   ambient/AO term reads vertex colour; with the stream absent that term
+   came out black, so the prop was black wherever ambient lighting
+   dominates (daylight, shade) and only showed its albedo under direct
+   point light at night. Fix: white COLOUR stream restored
+   (slot 24, format 28), exactly matching the reference FVF.
+2. **Specular map cloth values wrong.** Default/spec entries had
+   R≈110–150, G≈140–210 — mirror-glossy under the R=F0 reading, and
+   would be half-metallic under the R=metallic reading. Cloth repainted
+   to values that are correct under either convention: R low (12–18),
+   G high (205–238), B=0; metals kept R/B high with low G.
+3. **Rim hem wound inward.** The lathed rolled hem at the canopy edge
+   faced inward (mean radial dot −0.785). Profile order reversed in
+   `build_canopy`; now +0.784.
+
+Verified not at fault (offline audits): canopy top/bottom sheet
+winding, DEC3N normal/tangent encoding, tangent handedness, texture
+slot order, cbuffer defaults (cloned from the reference prop).
+
+After the fix: `verify_native.py` passes 124 checks (stride 32, white
+vertex colours asserted per geometry). Still needs a live re-test in
+RedM to confirm daylight appearance.
+
+Note: `../source/blender/ado_parasol_08.blend` and `../previews/`
+predate this fix (the packed specular texture inside the `.blend` is
+the old gloss-heavy one; geometry differs only in the hem winding,
+which Cycles' double-sided rendering hides anyway). Regenerate both
+with `make_blend.py --render` in a real Blender install.
+
 ## Assumptions / unverified points
 
 - **Live load untested.** Pointer structures follow RedForge + the

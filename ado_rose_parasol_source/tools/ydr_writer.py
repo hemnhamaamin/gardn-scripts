@@ -7,7 +7,7 @@ byte patterns of a real working RedM prop (da_tipi_blanket01.ydr):
 - Drawable (208 B) -> BlockMap, ShaderGroup(null TXD), Lod[High] ->
   DrawableLod (1 model) -> DrawableModel (64 B, 12 geometries) ->
   Geometry (64 B) -> VertexBuffer/IndexBuffer (non-interleaved SOA:
-  positions, DEC3N normals, DEC3N tangents, FLOAT2 UVs) + SRVs.
+  positions, DEC3N normals, DEC3N tangents, white COLOUR, FLOAT2 UVs) + SRVs.
 - One `standard` shader (joaat 0xBCF03FC1): 512 B constant buffer with 32
   vec4 slots (values = engine defaults copied from the reference prop),
   6 texture slots as sparse external TextureBase refs
@@ -26,10 +26,10 @@ import rsc8writer as RW
 VERSION_YDR = 162
 
 # grcFvf slot indices
-SLOT_POS, SLOT_NRM, SLOT_TAN, SLOT_UV0 = 0, 4, 8, 28
+SLOT_POS, SLOT_NRM, SLOT_TAN, SLOT_COLOR, SLOT_UV0 = 0, 4, 8, 24, 28
 # file element formats
-FF_FLOAT3, FF_DEC3N, FF_TYPELESS2 = 6, 24, 16
-STRIDE = 12 + 4 + 4 + 8  # 28
+FF_FLOAT3, FF_DEC3N, FF_TYPELESS2, FF_COLOUR = 6, 24, 16, 28
+STRIDE = 12 + 4 + 4 + 4 + 8  # 32, matches the reference prop
 
 STD_SHADER_HASH = 0xBCF03FC1
 # texture slot hashes in shader9 order (tintpalette, diffuse, bump, specular,
@@ -172,7 +172,8 @@ def vertex_format_block(w, vertex_count):
     sizes = [0] * 52
     types = [0] * 52
     elems = [(SLOT_POS, FF_FLOAT3, 12), (SLOT_NRM, FF_DEC3N, 4),
-             (SLOT_TAN, FF_DEC3N, 4), (SLOT_UV0, FF_TYPELESS2, 8)]
+             (SLOT_TAN, FF_DEC3N, 4), (SLOT_COLOR, FF_COLOUR, 4),
+             (SLOT_UV0, FF_TYPELESS2, 8)]
     off = 0
     for slot, tp, sz in elems:
         offsets[slot] = off
@@ -206,6 +207,11 @@ def write_vertex_buffer(w, mesh, normals, tangents):
         data += struct.pack("<I", vec4_to_dec3n((n[0], n[1], n[2], 1.0)))
     for t in tangents:
         data += struct.pack("<I", vec4_to_dec3n(t))
+    # vertex COLOUR (white): present in the reference prop's FVF. The
+    # standard shader's ambient/AO term reads this stream; when it is
+    # absent the term comes out black (prop looks fine only under
+    # direct light).
+    data += b"\xff\xff\xff\xff" * nv
     for uv in mesh.uv:
         data += struct.pack("<2f", uv[0], uv[1])
     fmt_id = vertex_format_block(w, nv)

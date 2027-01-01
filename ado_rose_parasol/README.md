@@ -20,6 +20,7 @@ by two little paws with gold toe bands.
 | Drawable `stream/ado_parasol_08.ydr` (12 draw parts, `standard` shader) | **BUILT (offline-verified)** | Native RSC8 v162 writer; independent re-parse passes 112 checks — positions/UVs/indices round-trip exactly, shader params, bounds (`ado_rose_parasol_source/checks/verify_native.log`) |
 | Textures `stream/ado_parasol_08.ytd` (diffuse/normal/specular 2048² atlas + tint palette + blank) | **BUILT (offline-verified)** | BC1 block counts match the game's formula exactly; dictionary ordering/hashes/SRVs verified by re-parse |
 | Archetype `stream/ado_parasol_08.ytyp` (one DRAWABLE archetype) | **BUILT (offline-verified)** | RSC8 v3 meta file; schema records copied from the game's own RDR2 class definitions; all block/class/enum pointers verified by re-parse |
+| Black in daylight (first live test) | **FIXED — needs live re-test** | Root cause: missing vertex-COLOR stream (ambient term black) + wrong cloth specular values + rim-hem winding. All fixed; details in `../ado_rose_parasol_source/documentation/BUILD_NOTES.md` |
 | Load in RedM via `ricx_parasol` | **PENDING LIVE TEST** | Patch snippets in `../ado_rose_parasol_source/integration/` |
 
 ## Install
