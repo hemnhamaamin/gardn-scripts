@@ -1,0 +1,132 @@
+  PASS exists ado_parasol_08.ydr
+  PASS exists ado_parasol_08.ytd
+  PASS exists ado_parasol_08.ytyp
+== YDR ado_parasol_08.ydr ==
+  PASS version 162
+  PASS drawable vft 0
+  PASS blockmap present, virtual_pages=1
+  PASS skeleton null (static)
+  sphere centre=(0.0, 0.0, -0.10452130436897278) r=0.8529 bbox=(-0.35920000076293945, -0.35920000076293945, -0.789597749710083)..(0.35920000076293945, 0.35920000076293945, 0.5805551409721375)
+  PASS LodHigh present
+  PASS other LODs null
+  PASS mask_and_flags[0] = 0xFF01
+  PASS drawable name
+  PASS bounds present
+  PASS sampler dictionary null
+  PASS shader group TXD null (external textures)
+  PASS one shader
+  PASS shader namehash = standard
+  PASS shader unk04 = 'meta'
+  PASS texture refs at +2080 in param block
+  PASS param counts 1/6/0/0
+  PASS 38 params
+  PASS parameter_data_size 4256
+  PASS draw bucket 0
+  PASS tex0 sparse srv word
+  PASS tex1 sparse srv word
+  PASS tex2 sparse srv word
+  PASS tex3 sparse srv word
+  PASS tex4 sparse srv word
+  PASS tex5 sparse srv word
+  PASS shader texture names
+  PASS cbuffer size 512
+  PASS cbuffer copy2 identical
+  PASS detailsettings
+  PASS tintoverride
+  PASS porosity 0.5
+  PASS one model
+  PASS model vft
+  PASS 12 geometries == 12 parts
+  PASS model mask 0xFF
+  PASS shader mappings all 0
+  PASS model bounds finite
+  PASS drawable bbox == union of geometry bounds
+  PASS canopy vertex colours white
+  PASS rib_tips vertex colours white
+  PASS crown vertex colours white
+  PASS crown_bow vertex colours white
+  PASS ribbon_tails vertex colours white
+  PASS plume vertex colours white
+  PASS shaft vertex colours white
+  PASS finial vertex colours white
+  PASS cat_head vertex colours white
+  PASS paw_l vertex colours white
+  PASS paw_r vertex colours white
+  PASS hook_band vertex colours white
+  PASS all positions round-trip exactly
+  PASS all index buffers in range
+  PASS all UVs round-trip
+  PASS decoded normals ~unit
+  PASS bounds type Composite(6)
+  PASS bounds child type Box(3)
+  PASS bounds child counts 1/1
+  PASS bounds child matrix identity
+== YTD ado_parasol_08.ytd ==
+  PASS version 2
+  PASS 5 textures
+  PASS hashes sorted ascending
+  PASS ado_parasol_08_ab: hash matches joaat
+  PASS ado_parasol_08_ab: block_count 349696 == 349696
+  PASS ado_parasol_08_ab: flags
+  PASS ado_parasol_08_ab: SRV points at embedded SRV
+  PASS ado_parasol_08_ab: SRV fields
+  PASS ado_parasol_08_ab: data in physical segment
+  PASS ado_parasol_08_ab: mip data present (2796200 B, 2048x2048, 10 mips)
+  PASS ado_parasol_08_pal: hash matches joaat
+  PASS ado_parasol_08_pal: block_count 512 == 512
+  PASS ado_parasol_08_pal: flags
+  PASS ado_parasol_08_pal: SRV points at embedded SRV
+  PASS ado_parasol_08_pal: SRV fields
+  PASS ado_parasol_08_pal: data in physical segment
+  PASS ado_parasol_08_pal: mip data present (512 B, 256x4, 1 mips)
+  PASS ado_parasol_08_nm: hash matches joaat
+  PASS ado_parasol_08_nm: block_count 349696 == 349696
+  PASS ado_parasol_08_nm: flags
+  PASS ado_parasol_08_nm: SRV points at embedded SRV
+  PASS ado_parasol_08_nm: SRV fields
+  PASS ado_parasol_08_nm: data in physical segment
+  PASS ado_parasol_08_nm: mip data present (2796200 B, 2048x2048, 10 mips)
+  PASS ado_parasol_08_ma: hash matches joaat
+  PASS ado_parasol_08_ma: block_count 349696 == 349696
+  PASS ado_parasol_08_ma: flags
+  PASS ado_parasol_08_ma: SRV points at embedded SRV
+  PASS ado_parasol_08_ma: SRV fields
+  PASS ado_parasol_08_ma: data in physical segment
+  PASS ado_parasol_08_ma: mip data present (2796200 B, 2048x2048, 10 mips)
+  PASS blank_mb: hash matches joaat
+  PASS blank_mb: block_count 64 == 64
+  PASS blank_mb: flags
+  PASS blank_mb: SRV points at embedded SRV
+  PASS blank_mb: SRV fields
+  PASS blank_mb: data in physical segment
+  PASS blank_mb: mip data present (8 B, 4x4, 1 mips)
+  PASS shader texture names == YTD contents
+== YTYP ado_parasol_08.ytyp ==
+  PASS version 3
+  PASS PRD0 magic
+  PASS unknown_14h 0x79
+  PASS root_block_id 1
+  PASS class/enum/block counts 2/2/3
+  PASS block0 CMapTypes 96B
+  PASS block1 archetype 160B
+  PASS block2 STRUCTURE_POINTER 8B
+  PASS one archetype
+  PASS archetype array ptr -> block2+0
+  PASS archetype ptr -> block1+0 (value 2)
+  PASS CMapTypes name hash
+  PASS lodDist 60
+  PASS archetype name
+  PASS textureDictionary hash
+  PASS assetType DRAWABLE(2)
+  PASS assetName hash
+  archetype bbox (-0.35920000076293945, -0.35920000076293945, -0.789597749710083) .. (0.35920000076293945, 0.35920000076293945, 0.5805551409721375)
+  class0: name=0xd98bb561 key=0x0ee4f93d unk8=768 size=96 entries=11
+  class1: name=0x82d6fc83 key=0x6dbc483f unk8=1024 size=160 entries=21
+  PASS class order CMapTypes, CBaseArchetypeDef
+  PASS class entries pointers present
+  PASS class entry counts 11/21
+  PASS CMapTypes entry[1] extensions@8
+  PASS enum order assetType, flags-enum
+  PASS ytyp bbox == geometry bbox
+
+ALL CHECKS PASSED

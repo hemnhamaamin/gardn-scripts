@@ -361,7 +361,7 @@ def leaf(center, dir_u, dir_v, normal, length, width, rect, fold=0.25):
                                                  + 0.15 * width * math.sin(math.pi * t))))))
             uv = uv_of(rect, t, j / (cols - 1))
             rowi.append(m.vert(p, uv, nk=0))
-            browi.append(m.vert(p, uv, nk=1))
+            browi.append(m.vert(sub(p, mul(normal, 0.0012)), uv, nk=1))
         idx.append(rowi)
         bidx.append(browi)
     for i in range(rows - 1):
@@ -467,13 +467,15 @@ def rose(center, normal, radius, rect, detail="high", seed=0):
                     p = petal_pos(cen, t, wprof, j)
                     uv = petal_uv(p)
                     rowi.append(m.vert(p, uv, nk=0))
-                    browi.append(m.vert(p, uv, nk=1))
+                    # back sheet offset behind the front sheet (never
+                    # coincident: coincident sheets z-fight in game)
+                    browi.append(m.vert(sub(p, mul(normal, 0.0012)), uv, nk=1))
                 idx.append(rowi)
                 bidx.append(browi)
             for i in range(along - 1):
                 for j in range(across - 1):
                     m.quad(idx[i][j], idx[i + 1][j], idx[i + 1][j + 1], idx[i][j + 1])
-                    m.quad(bidx[i][j], bidx[i][j + 1], bidx[i + 1][j + 1], bidx[i][j + 1])
+                    m.quad(bidx[i][j], bidx[i][j + 1], bidx[i + 1][j + 1], bidx[i + 1][j])
             # stitched side + tip + base edges (closed petal solid)
             for i in range(along - 1):
                 m.quad(idx[i][0], bidx[i][0], bidx[i + 1][0], idx[i + 1][0])

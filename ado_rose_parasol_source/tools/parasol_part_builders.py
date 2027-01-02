@@ -67,7 +67,11 @@ def build_canopy():
             v = 0.5 - (r / CANOPY_R) * math.sin(th) * 0.5
             uv = uv_of("canopy_disc", u, v)
             trow.append(m.vert(p, uv, nk=0))
-            brow.append(m.vert(p, uv, nk=1))
+            # underside sheet offset 2.2 mm below the top sheet: the two
+            # sheets must NOT be coincident, or they z-fight (the wrong-
+            # normal sheet wins depth ties and renders black in daylight)
+            pb = canopy_point(r, th, dz=-0.0022)
+            brow.append(m.vert(pb, uv, nk=1))
         top_idx.append(trow)
         bot_idx.append(brow)
     for i in range(rings):
@@ -78,16 +82,15 @@ def build_canopy():
     # centre line: duplicate row0 verts folded (degenerate at r=0 is fine
     # because canopy_fitter hides it under the crown cap)
     # ---- lathed rolled rim hem (rect outer_lace, v chosen mid-band) ----
-    hem_prof = []
-    for s in range(9):
-        t = s / 8
-        # arc from outer surface, under the rim, back to underside
-        a = math.pi * (0.15 + 0.75 * t)
-        rr = CANOPY_R + 0.0042 * math.sin(a)
-        zz = RIM_Z + 0.0042 * math.cos(a) - 0.0008
-        hem_prof.append((rr, zz))
+    # bead profile bottom->top (lathe winds outward in that order) bridging
+    # the underside sheet edge (z=RIM_Z-0.0022) to the top sheet edge
+    # (z=RIM_Z) at r=CANOPY_R, tucked onto both sheets at its ends
+    hem_prof = [(0.3495, RIM_Z - 0.0028), (0.3540, RIM_Z - 0.0032),
+                (0.3575, RIM_Z - 0.0024), (0.3592, RIM_Z - 0.0011),
+                (0.3575, RIM_Z + 0.0002), (0.3540, RIM_Z + 0.0010),
+                (0.3495, RIM_Z + 0.0006)]
     hem = G.lathe(hem_prof, "outer_lace", segs=96,
-                  vmap=lambda z: 0.40 + 0.02 * (z - RIM_Z) / 0.008)
+                  vmap=lambda z: 0.40 + 0.03 * (z - (RIM_Z - 0.0011)) / 0.0042)
     m.extend(hem)
     return m
 
@@ -297,33 +300,34 @@ def build_finial():
 # ================================================================ F cat head
 def build_cat_head():
     m = Mesh()
+    oy = 0.016  # forward shift so the face protrudes from the crown front
     # head ellipsoid: wider than deep (x 0.070, y 0.058, z 0.060), face +Y
-    C = (0, 0, 0.455)
+    C = (0, oy, 0.455)
     basis = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
     head = G.sphere(C, (0.0355, 0.0295, 0.0305), "cat_face", segs=24, rings=16,
                     basis=basis, uv_mode="face_cyl")
     m.extend(head)
     # cheeks: two soft spheres low-front
     for sx in (-1, 1):
-        cc = (sx * 0.020, 0.016, 0.440)
+        cc = (sx * 0.020, 0.016 + oy, 0.440)
         m.extend(G.sphere(cc, (0.0175, 0.0145, 0.0155), "cat_face", segs=16, rings=12,
                           basis=basis, uv_mode="face_cyl"))
     # muzzle: small forward bump
-    mc = (0, 0.027, 0.443)
+    mc = (0, 0.027 + oy, 0.443)
     m.extend(G.sphere(mc, (0.0135, 0.0105, 0.0105), "cat_face", segs=16, rings=12,
                       basis=basis, uv_mode="face_cyl"))
     # ears: pointed cones at top-front corners, tilted slightly outward
     for sx in (-1, 1):
-        base_c = (sx * 0.0225, 0.006, 0.478)
+        base_c = (sx * 0.0225, 0.006 + oy, 0.478)
         ear = G.cone_ear(base_c, 0.021, 0.0115, "ear", segs=12, flat=0.5,
                          tilt_dir=(sx * 0.45, 0, 1))
         m.extend(ear)
     # wrapped satin collar under head (torus tilted to head underside)
-    collar = G.torus((0, 0.002, 0.430), 0.0215, 0.0095, "collar", axis=(0, 0.25, 1),
+    collar = G.torus((0, 0.002 + oy, 0.430), 0.0215, 0.0095, "collar", axis=(0, 0.25, 1),
                      segs=24, tube_segs=10)
     m.extend(collar)
     # tiny bow on collar front-left (reuse small ribbon loops)
-    bk = (-0.013, 0.019, 0.428)
+    bk = (-0.013, 0.019 + oy, 0.428)
     out = norm((-0.4, 0.85, -0.1))
     side = norm(cross((0, 0, 1), out))
     upv = norm(cross(out, side))
@@ -344,25 +348,32 @@ def cane_hook_points():
 
 
 def build_paw(side):
-    """side=+1 -> paw_l (left, x<0), side=-1 -> paw_r (right, x>0) per spec
-    naming: paw_l grasps shaft at x=-0.072, paw_r at x=+0.072."""
+    """Two paws clasp the cane hook from front and back.
+    side=+1 -> paw_l (front, +Y side, toes face +Y);
+    side=-1 -> paw_r (back, -Y side, toes face -Y).
+    The hook centreline passes (x~0.0755, y=0.012, z=-0.735); each paw
+    centre is offset 0.0235 in Y so its inner face embeds in the hook tube."""
     m = Mesh()
-    x = -0.072 if side > 0 else 0.072
-    # gripping paw: ellipsoid shell around shaft+hook, opening faces inward
-    C = (x, 0.012, -0.735)
+    front = side > 0
+    sgn = 1.0 if front else -1.0
+    x = 0.0755
+    cy = 0.012 + sgn * 0.0235
+    island = "paw_l" if front else "paw_r"
+    # gripping paw: ellipsoid shell against the hook, opening faces inward
+    C = (x, cy, -0.735)
     basis = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
-    m.extend(G.sphere(C, (0.0215, 0.0195, 0.0305), "paw_l" if side > 0 else "paw_r",
+    m.extend(G.sphere(C, (0.0215, 0.0195, 0.0305), island,
                       segs=18, rings=14, basis=basis, uv_mode="face_cyl"))
-    # toe bumps on outer face (front +Y), three soft lobes
+    # toe bumps on the outer face, three soft lobes
     for dz, rr in ((-0.016, 0.0085), (0.0, 0.0095), (0.016, 0.0085)):
-        tc = (x, 0.012 + 0.0165, -0.735 + dz)
-        m.extend(G.sphere(tc, (rr * 0.9, rr * 0.75, rr), "paw_l" if side > 0 else "paw_r",
+        tc = (x, cy + sgn * 0.0165, -0.735 + dz)
+        m.extend(G.sphere(tc, (rr * 0.9, rr * 0.75, rr), island,
                           segs=12, rings=10, basis=basis, uv_mode="face_cyl"))
-    # collar band (satin torus around upper paw)
-    m.extend(G.torus((x, 0.012, -0.712), 0.0185, 0.0055, "collar", segs=20, tube_segs=8))
+    # collar band (satin torus hugging the upper paw, follows its taper)
+    m.extend(G.torus((x, cy, -0.712), 0.0115, 0.0050, "collar", segs=20, tube_segs=8))
     # toe bands: three thin gold rings around the toe lobes (axis Y)
     for dz in (-0.016, 0.0, 0.016):
-        m.extend(G.torus((x, 0.012 + 0.0140, -0.735 + dz), 0.0090, 0.0016, "gold",
+        m.extend(G.torus((x, cy + sgn * 0.0140, -0.735 + dz), 0.0090, 0.0016, "gold",
                          axis=(0, 1, 0), segs=16, tube_segs=6))
     return m
 
